@@ -1,0 +1,1325 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My GitHub Workspace</title>
+
+<style>
+:root {
+    --bg: #0b1020;
+    --panel: #111a2e;
+    --card: #151f35;
+    --card-hover: #1b2944;
+    --border: #273650;
+    --text: #e8edf7;
+    --muted: #91a0b8;
+    --accent: #f5a623;
+    --blue: #60a5fa;
+    --green: #34d399;
+    --red: #f87171;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Header */
+
+.header {
+    border-bottom: 1px solid var(--border);
+    background: rgba(11, 16, 32, .95);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(15px);
+}
+
+.header-inner {
+    max-width: 1450px;
+    margin: auto;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #f5a623, #f97316);
+    color: #111827;
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.brand h1 {
+    font-size: 19px;
+}
+
+.brand p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.header-link {
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.header-link:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Main */
+
+.container {
+    max-width: 1450px;
+    padding: 35px 28px 60px;
+    margin: auto;
+}
+
+.hero {
+    padding: 30px 0;
+}
+
+.hero-label {
+    color: var(--accent);
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.hero h2 {
+    font-size: clamp(28px, 5vw, 43px);
+    letter-spacing: -1.5px;
+    margin-bottom: 12px;
+}
+
+.hero h2 span {
+    color: var(--accent);
+}
+
+.hero-description {
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 650px;
+    font-size: 14px;
+}
+
+/* Statistics */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin: 25px 0 30px;
+}
+
+.stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 13px;
+}
+
+.stat-card .number {
+    font-size: 28px;
+    font-weight: 750;
+    margin-bottom: 5px;
+}
+
+.stat-card .label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.stat-card.total .number { color: var(--accent); }
+.stat-card.public .number { color: var(--green); }
+.stat-card.private .number { color: var(--blue); }
+.stat-card.fav .number { color: #f472b6; }
+
+/* Toolbar */
+
+.toolbar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 17px;
+    margin-bottom: 22px;
+}
+
+.toolbar-top {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 220px;
+    position: relative;
+}
+
+.search-box input {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 13px 15px 13px 42px;
+    border-radius: 9px;
+    outline: none;
+}
+
+.search-box input:focus,
+select:focus {
+    border-color: var(--accent);
+}
+
+.search-icon {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    color: var(--muted);
+}
+
+select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    outline: none;
+    min-width: 145px;
+}
+
+.toolbar-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.filter-group, .view-group {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.filter-btn, .view-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.filter-btn:hover, .view-btn:hover {
+    color: var(--text);
+    border-color: var(--accent);
+}
+
+.filter-btn.active, .view-btn.active {
+    color: #171717;
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 700;
+}
+
+.results-info {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 20px 0 15px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Repository cards */
+
+.repository-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.repo-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 19px;
+    transition: .22s;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.repo-card:hover {
+    transform: translateY(-4px);
+    background: var(--card-hover);
+    border-color: #52617b;
+}
+
+.repo-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.repo-symbol {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #25344e;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.repo-name {
+    font-size: 16px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    margin: 15px 0 9px;
+}
+
+.repo-description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+    min-height: 64px;
+}
+
+.repo-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 14px 0;
+}
+
+.tag {
+    background: #233149;
+    color: #a9c6ed;
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-size: 10px;
+}
+
+.visibility {
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 20px;
+    padding: 6px 9px;
+    white-space: nowrap;
+}
+
+.visibility.public {
+    color: var(--green);
+    background: rgba(52, 211, 153, .12);
+}
+
+.visibility.private {
+    color: var(--blue);
+    background: rgba(96, 165, 250, .12);
+}
+
+.repo-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 13px;
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.repo-category {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.repo-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.open-btn {
+    background: var(--accent);
+    color: #171717;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.open-btn:hover {
+    background: #ffc15c;
+}
+
+.copy-btn, .fav-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 13px;
+}
+
+.copy-btn:hover, .fav-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.fav-btn.selected {
+    color: #f472b6;
+    border-color: #f472b6;
+}
+
+/* List view */
+
+.repository-grid.list-view {
+    grid-template-columns: 1fr;
+}
+
+.list-view .repo-card {
+    display: grid;
+    grid-template-columns: minmax(170px, 1.1fr) 2fr 1.1fr;
+    align-items: center;
+    gap: 15px;
+}
+
+.list-view .repo-name {
+    margin: 0 0 6px;
+}
+
+.list-view .repo-description {
+    min-height: auto;
+}
+
+.list-view .repo-tags {
+    margin: 0;
+}
+
+.list-view .repo-footer {
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+/* Empty state and footer */
+
+.empty-state {
+    display: none;
+    text-align: center;
+    padding: 65px 15px;
+    border: 1px dashed var(--border);
+    border-radius: 13px;
+    color: var(--muted);
+}
+
+.empty-state h3 {
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+.footer {
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1d3542;
+    border: 1px solid #347b68;
+    color: #a7f3d0;
+    padding: 12px 18px;
+    border-radius: 9px;
+    font-size: 13px;
+    transition: .3s;
+    z-index: 30;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 1050px) {
+    .repository-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .header-inner {
+        padding: 14px 17px;
+    }
+
+    .header-link {
+        display: none;
+    }
+
+    .container {
+        padding: 25px 16px 45px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .repository-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .list-view .repo-card {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .list-view .repo-footer {
+        border-top: 1px solid var(--border);
+        padding-top: 13px;
+        margin-top: auto;
+    }
+
+    .toolbar-top select {
+        flex: 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <div class="brand">
+            <div class="brand-icon">G</div>
+            <div>
+                <h1>My GitHub Workspace</h1>
+                <p>Personal project directory</p>
+            </div>
+        </div>
+
+        <a class="header-link"
+           href="https://github.com/Aathi0001"
+           target="_blank" rel="noopener">
+            ↗ GitHub Profile
+        </a>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="hero-label">MY DEVELOPMENT SPACE</div>
+        <h2>All Projects. <span>One Place.</span></h2>
+        <p class="hero-description">
+            Your personal collection of applications, experiments,
+            learning resources, automation tools and development projects.
+            Find and access any GitHub repository easily.
+        </p>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card total">
+            <div class="number" id="totalCount">0</div>
+            <div class="label">Total repositories</div>
+        </div>
+
+        <div class="stat-card public">
+            <div class="number" id="publicCount">0</div>
+            <div class="label">Public repositories</div>
+        </div>
+
+        <div class="stat-card private">
+            <div class="number" id="privateCount">0</div>
+            <div class="label">Private repositories</div>
+        </div>
+
+        <div class="stat-card fav">
+            <div class="number" id="favoriteCount">0</div>
+            <div class="label">Favourite repositories</div>
+        </div>
+    </section>
+
+    <section class="toolbar">
+
+        <div class="toolbar-top">
+
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search repositories, technologies, descriptions..."
+                    autocomplete="off">
+            </div>
+
+            <select id="categoryFilter">
+                <option value="all">All categories</option>
+            </select>
+
+            <select id="visibilityFilter">
+                <option value="all">All visibility</option>
+                <option value="public">Public</option>
+                <option value="private">Private</option>
+            </select>
+
+            <select id="sortSelect">
+                <option value="default">Original order</option>
+                <option value="az">Name: A to Z</option>
+                <option value="za">Name: Z to A</option>
+            </select>
+
+        </div>
+
+        <div class="toolbar-bottom">
+
+            <div class="filter-group">
+                <button class="filter-btn active" data-filter="all">
+                    All
+                </button>
+                <button class="filter-btn" data-filter="favorite">
+                    ♥ Favourites
+                </button>
+                <button class="filter-btn" data-filter="recent">
+                    New projects
+                </button>
+            </div>
+
+            <div class="view-group">
+                <button class="view-btn active" id="gridBtn">
+                    ▦ Grid
+                </button>
+                <button class="view-btn" id="listBtn">
+                    ☰ List
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="results-info">
+        <span id="resultCount">Showing repositories</span>
+        <span>GitHub: Aathi0001</span>
+    </div>
+
+    <section class="repository-grid" id="repositoryGrid"></section>
+
+    <section class="empty-state" id="emptyState">
+        <h3>No repositories found</h3>
+        <p>Try another search term or change your filters.</p>
+    </section>
+
+</main>
+
+<footer class="footer">
+    My GitHub Workspace · Built for easy project access
+    <br><br>
+    <a href="https://github.com/Aathi0001" target="_blank" rel="noopener">
+        github.com/Aathi0001
+    </a>
+</footer>
+
+<div class="toast" id="toast">Link copied!</div>
+
+<script>
+
+/*
+==================================================
+REPOSITORY DATA
+
+To add a repository, copy one object and edit:
+name, description, category, visibility, tags.
+
+The URL is generated automatically from the name.
+==================================================
+*/
+
+const repositories = [
+
+    // CURRENT PROJECT COLLECTION
+
+    {
+        name: "Workspace_Backup_Manager",
+        description: "Backup automation programs, centralized database backup scripts, configuration management and supporting utilities.",
+        category: "Automation",
+        visibility: "private",
+        tags: ["Python", "Backup", "SQLite"],
+        icon: "💾"
+    },
+    {
+        name: "html",
+        description: "HTML learning notes, CSS examples, JavaScript programs, assignments and web development references.",
+        category: "Learning",
+        visibility: "public",
+        tags: ["HTML", "CSS", "JavaScript"],
+        icon: "🌐"
+    },
+    {
+        name: "Video_Player_App",
+        description: "Video player application and related playback functionality.",
+        category: "Applications",
+        visibility: "private",
+        tags: ["Video", "Application"],
+        icon: "🎬"
+    },
+    {
+        name: "API-Monitor",
+        description: "API monitoring project for checking endpoints, responses and service availability.",
+        category: "Tools",
+        visibility: "private",
+        tags: ["API", "Monitoring"],
+        icon: "📡"
+    },
+    {
+        name: "Travel-Blog",
+        description: "Travel blog application and its related web development code.",
+        category: "Web Development",
+        visibility: "private",
+        tags: ["Blog", "Web"],
+        icon: "✈️"
+    },
+    {
+        name: "TechReview-Blog",
+        description: "Technology review blog for publishing and managing technology-related content.",
+        category: "Web Development",
+        visibility: "private",
+        tags: ["Blog", "Technology"],
+        icon: "💻"
+    },
+    {
+        name: "Phishing-URL-Detector",
+        description: "Project focused on detecting and identifying potentially malicious phishing URLs.",
+        category: "Security",
+        visibility: "private",
+        tags: ["Security", "URL Detection"],
+        icon: "🛡️"
+    },
+    {
+        name: "Code-Runner",
+        description: "Code execution and programming runner project.",
+        category: "Tools",
+        visibility: "private",
+        tags: ["Programming", "Code"],
+        icon: "⚙️"
+    },
+    {
+        name: "Learning-Images",
+        description: "Collection of learning images and visual educational resources.",
+        category: "Learning",
+        visibility: "private",
+        tags: ["Images", "Learning"],
+        icon: "🖼️"
+    },
+    {
+        name: "Event-Management",
+        description: "Event management application for organizing and managing events.",
+        category: "Applications",
+        visibility: "private",
+        tags: ["Events", "Management"],
+        icon: "📅"
+    },
+    {
+        name: "Todo-List",
+        description: "Task and to-do list application.",
+        category: "Applications",
+        visibility: "private",
+        tags: ["Tasks", "Productivity"],
+        icon: "✅"
+    },
+    {
+        name: "Portfolio",
+        description: "Personal portfolio website and professional project showcase.",
+        category: "Web Development",
+        visibility: "private",
+        tags: ["Portfolio", "Web"],
+        icon: "👨‍💻"
+    },
+    {
+        name: "E-Commerce",
+        description: "E-commerce application and online shopping project.",
+        category: "Applications",
+        visibility: "private",
+        tags: ["E-Commerce", "Web"],
+        icon: "🛒"
+    },
+    {
+        name: "CodeBase-Hub",
+        description: "Central collection of programming code, examples and development resources.",
+        category: "Learning",
+        visibility: "private",
+        tags: ["Code", "Programming"],
+        icon: "📚"
+    },
+    {
+        name: "Personal-Hub",
+        description: "Personal hub project for bringing together useful personal tools and features.",
+        category: "Applications",
+        visibility: "private",
+        tags: ["Personal", "Tools"],
+        icon: "🏠"
+    },
+    {
+        name: "Anime-Hub",
+        description: "Anime management project with database integration, administration tools and image handling.",
+        category: "Applications",
+        visibility: "private",
+        tags: ["Python", "Flask", "Database"],
+        icon: "🎌"
+    },
+
+    // OTHER EXISTING REPOSITORIES
+
+    {
+        name: "ExTaNo",
+        description: "Expense, Tasks and Notes application for personal productivity and management.",
+        category: "Applications",
+        visibility: "public",
+        tags: ["Expense", "Tasks", "Notes"],
+        icon: "📝"
+    },
+    {
+        name: "Demo",
+        description: "Demonstration project and development experiments.",
+        category: "Experiments",
+        visibility: "public",
+        tags: ["Demo", "Experiments"],
+        icon: "🧪"
+    },
+    {
+        name: "Under_Development",
+        description: "Projects and code currently under development.",
+        category: "Experiments",
+        visibility: "private",
+        tags: ["Development", "Work in progress"],
+        icon: "🚧"
+    },
+    {
+        name: "File",
+        description: "File-related project or file management experiments.",
+        category: "Tools",
+        visibility: "public",
+        tags: ["Files", "Utilities"],
+        icon: "📁"
+    },
+    {
+        name: "Img",
+        description: "Image-related resources and experiments.",
+        category: "Learning",
+        visibility: "public",
+        tags: ["Images", "Resources"],
+        icon: "🖼️"
+    },
+    {
+        name: "EventManagement",
+        description: "Earlier event management application and development work.",
+        category: "Applications",
+        visibility: "public",
+        tags: ["Events", "Management"],
+        icon: "🎫"
+    },
+    {
+        name: "Projects",
+        description: "Collection of earlier development projects and programming work.",
+        category: "Learning",
+        visibility: "private",
+        tags: ["Projects", "Code"],
+        icon: "🗂️"
+    },
+    {
+        name: "AdvJava",
+        description: "Advanced Java programming examples and learning materials.",
+        category: "Learning",
+        visibility: "public",
+        tags: ["Java", "Advanced Java"],
+        icon: "☕"
+    },
+    {
+        name: "ReactProgram",
+        description: "ReactJS programming examples and practical exercises.",
+        category: "Learning",
+        visibility: "public",
+        tags: ["React", "JavaScript"],
+        icon: "⚛️"
+    },
+    {
+        name: "React",
+        description: "ReactJS learning resources and development experiments.",
+        category: "Learning",
+        visibility: "public",
+        tags: ["React", "Frontend"],
+        icon: "⚛️"
+    },
+    {
+        name: "Resume",
+        description: "Resume and career-related documents or resources.",
+        category: "Personal",
+        visibility: "private",
+        tags: ["Resume", "Career"],
+        icon: "📄"
+    },
+    {
+        name: "Java",
+        description: "Java programming examples, notes and learning projects.",
+        category: "Learning",
+        visibility: "public",
+        tags: ["Java", "Programming"],
+        icon: "☕"
+    },
+    {
+        name: "phishing",
+        description: "Earlier phishing-related project and security experiments.",
+        category: "Security",
+        visibility: "public",
+        tags: ["Security", "Phishing"],
+        icon: "🔐"
+    },
+    {
+        name: "CodeRunner",
+        description: "Earlier code runner and programming execution project.",
+        category: "Tools",
+        visibility: "public",
+        tags: ["Code", "Programming"],
+        icon: "⌨️"
+    },
+    {
+        name: "Naan_Mudhalvan_Flight_Booking",
+        description: "Flight-related application or development project.",
+        category: "Applications",
+        visibility: "private",
+        tags: ["Flight", "Application"],
+        icon: "🛫"
+    },
+    {
+        name: "CodSoft",
+        description: "Programming tasks and project work associated with CodSoft.",
+        category: "Learning",
+        visibility: "public",
+        tags: ["Tasks", "Programming"],
+        icon: "💡"
+    },
+    {
+        name: "OCTANET_OCTOBER",
+        description: "October internship or programming task projects associated with OCTANET.",
+        category: "Learning",
+        visibility: "public",
+        tags: ["Internship", "Tasks"],
+        icon: "🎓"
+    },
+    {
+        name: "TODO_List",
+        description: "Earlier to-do list application and task management implementation.",
+        category: "Applications",
+        visibility: "public",
+        tags: ["Todo", "Tasks"],
+        icon: "📋"
+    },
+    {
+        name: "Naan_Mudhalvan_KeyLogger",
+        description: "Learning and project work associated with the Naan Mudhalvan program.",
+        category: "Learning",
+        visibility: "public",
+        tags: ["Learning", "Projects", "Naan_Mudhalvan"],
+        icon: "🎓"
+    },
+    {
+        name: "Travelblog_Mysql",
+        description: "Travel blog project using MySQL database integration.",
+        category: "Web Development",
+        visibility: "private",
+        tags: ["Travel", "MySQL"],
+        icon: "🌍"
+    },
+    {
+        name: "Travelblog_Sqlite",
+        description: "Travel blog project using SQLite database integration.",
+        category: "Web Development",
+        visibility: "private",
+        tags: ["Travel", "SQLite"],
+        icon: "🌍"
+    },
+    {
+        name: "Naan_Mudhalvan_Personal_Blog",
+        description: "Learning and project work associated with the Naan Mudhalvan program.",
+        category: "Learning",
+        visibility: "public",
+        tags: ["CAD", "Project", "Naan_Mudhalvan"],
+        icon: "📐"
+    },
+    {
+        name: "Project-1",
+        description: "Earlier HTML project and web development work.",
+        category: "Web Development",
+        visibility: "public",
+        tags: ["HTML", "Web"],
+        icon: "🌐"
+    }
+
+];
+
+
+/*
+==================================================
+DASHBOARD LOGIC
+==================================================
+*/
+
+const owner = "Aathi0001";
+
+const grid = document.getElementById("repositoryGrid");
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+const visibilityFilter = document.getElementById("visibilityFilter");
+const sortSelect = document.getElementById("sortSelect");
+const emptyState = document.getElementById("emptyState");
+
+let activeFilter = "all";
+let currentView = "grid";
+
+let favorites = new Set();
+
+try {
+    favorites = new Set(
+        JSON.parse(localStorage.getItem("github-dashboard-favorites") || "[]")
+    );
+} catch {
+    favorites = new Set();
+}
+
+function repoURL(repo) {
+    return `https://github.com/${owner}/${encodeURIComponent(repo.name)}`;
+}
+
+function updateStats() {
+    document.getElementById("totalCount").textContent =
+        repositories.length;
+
+    document.getElementById("publicCount").textContent =
+        repositories.filter(r => r.visibility === "public").length;
+
+    document.getElementById("privateCount").textContent =
+        repositories.filter(r => r.visibility === "private").length;
+
+    document.getElementById("favoriteCount").textContent =
+        favorites.size;
+}
+
+function createCategories() {
+    const categories = [...new Set(
+        repositories.map(r => r.category)
+    )].sort();
+
+    categories.forEach(category => {
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category;
+        categoryFilter.appendChild(option);
+    });
+}
+
+function createCard(repo) {
+    const card = document.createElement("article");
+    card.className = "repo-card";
+
+    const top = document.createElement("div");
+    top.className = "repo-top";
+
+    const symbol = document.createElement("div");
+    symbol.className = "repo-symbol";
+    symbol.textContent = repo.icon || "📦";
+
+    const visibility = document.createElement("span");
+    visibility.className = `visibility ${repo.visibility}`;
+    visibility.textContent =
+        repo.visibility === "public" ? "PUBLIC" : "PRIVATE";
+
+    top.append(symbol, visibility);
+
+    const name = document.createElement("h3");
+    name.className = "repo-name";
+    name.textContent = repo.name;
+
+    const description = document.createElement("p");
+    description.className = "repo-description";
+    description.textContent = repo.description;
+
+    const tags = document.createElement("div");
+    tags.className = "repo-tags";
+
+    repo.tags.forEach(tag => {
+        const tagElement = document.createElement("span");
+        tagElement.className = "tag";
+        tagElement.textContent = tag;
+        tags.appendChild(tagElement);
+    });
+
+    const footer = document.createElement("div");
+    footer.className = "repo-footer";
+
+    const category = document.createElement("span");
+    category.className = "repo-category";
+    category.textContent = repo.category;
+
+    const actions = document.createElement("div");
+    actions.className = "repo-actions";
+
+    const favoriteButton = document.createElement("button");
+    favoriteButton.className =
+        "fav-btn" + (favorites.has(repo.name) ? " selected" : "");
+    favoriteButton.textContent =
+        favorites.has(repo.name) ? "♥" : "♡";
+    favoriteButton.title = "Toggle favourite";
+
+    favoriteButton.addEventListener("click", () => {
+        if (favorites.has(repo.name)) {
+            favorites.delete(repo.name);
+        } else {
+            favorites.add(repo.name);
+        }
+
+        localStorage.setItem(
+            "github-dashboard-favorites",
+            JSON.stringify([...favorites])
+        );
+
+        updateStats();
+        renderRepositories();
+    });
+
+    const copyButton = document.createElement("button");
+    copyButton.className = "copy-btn";
+    copyButton.textContent = "⧉";
+    copyButton.title = "Copy repository link";
+
+    copyButton.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(repoURL(repo));
+            showToast("Repository link copied!");
+        } catch {
+            showToast("Clipboard unavailable. Open the repository instead.");
+        }
+    });
+
+    const openLink = document.createElement("a");
+    openLink.className = "open-btn";
+    openLink.href = repoURL(repo);
+    openLink.target = "_blank";
+    openLink.rel = "noopener";
+    openLink.textContent = "Open ↗";
+
+    actions.append(favoriteButton, copyButton, openLink);
+    footer.append(category, actions);
+
+    card.append(top, name, description, tags, footer);
+
+    return card;
+}
+
+function renderRepositories() {
+    let filtered = [...repositories];
+
+    const query = searchInput.value.trim().toLowerCase();
+    const category = categoryFilter.value;
+    const visibility = visibilityFilter.value;
+    const sort = sortSelect.value;
+
+    if (query) {
+        filtered = filtered.filter(repo => {
+            const searchable = [
+                repo.name,
+                repo.description,
+                repo.category,
+                ...repo.tags
+            ].join(" ").toLowerCase();
+
+            return searchable.includes(query);
+        });
+    }
+
+    if (category !== "all") {
+        filtered = filtered.filter(
+            repo => repo.category === category
+        );
+    }
+
+    if (visibility !== "all") {
+        filtered = filtered.filter(
+            repo => repo.visibility === visibility
+        );
+    }
+
+    if (activeFilter === "favorite") {
+        filtered = filtered.filter(
+            repo => favorites.has(repo.name)
+        );
+    }
+
+    if (activeFilter === "recent") {
+        filtered = filtered.filter(
+            repo => [
+                "Workspace_Backup_Manager",
+                "html",
+                "Video_Player_App",
+                "API-Monitor",
+                "Travel-Blog",
+                "TechReview-Blog",
+                "Phishing-URL-Detector",
+                "Code-Runner",
+                "Learning-Images",
+                "Event-Management",
+                "Todo-List",
+                "Portfolio",
+                "E-Commerce",
+                "CodeBase-Hub",
+                "Personal-Hub",
+                "Anime-Hub"
+            ].includes(repo.name)
+        );
+    }
+
+    if (sort === "az") {
+        filtered.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sort === "za") {
+        filtered.sort((a, b) => b.name.localeCompare(a.name));
+    }
+
+    grid.innerHTML = "";
+
+    filtered.forEach(repo => {
+        grid.appendChild(createCard(repo));
+    });
+
+    grid.classList.toggle(
+        "list-view",
+        currentView === "list"
+    );
+
+    emptyState.style.display =
+        filtered.length === 0 ? "block" : "none";
+
+    document.getElementById("resultCount").textContent =
+        `Showing ${filtered.length} of ${repositories.length} repositories`;
+}
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2200);
+}
+
+
+// Search and filters
+
+searchInput.addEventListener("input", renderRepositories);
+categoryFilter.addEventListener("change", renderRepositories);
+visibilityFilter.addEventListener("change", renderRepositories);
+sortSelect.addEventListener("change", renderRepositories);
+
+
+// All / favourites / new projects
+
+document.querySelectorAll(".filter-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        button.classList.add("active");
+        activeFilter = button.dataset.filter;
+
+        renderRepositories();
+    });
+});
+
+
+// Grid and list view
+
+document.getElementById("gridBtn").addEventListener("click", () => {
+    currentView = "grid";
+
+    document.getElementById("gridBtn").classList.add("active");
+    document.getElementById("listBtn").classList.remove("active");
+
+    renderRepositories();
+});
+
+document.getElementById("listBtn").addEventListener("click", () => {
+    currentView = "list";
+
+    document.getElementById("listBtn").classList.add("active");
+    document.getElementById("gridBtn").classList.remove("active");
+
+    renderRepositories();
+});
+
+
+// Start dashboard
+
+createCategories();
+updateStats();
+renderRepositories();
+
+</script>
+
+</body>
+</html>

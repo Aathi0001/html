@@ -1,0 +1,96 @@
+
+# ==========================================
+# Node.js / Angular
+# ==========================================
+node_modules/
+.angular/
+dist/
+.next/
+.nuxt/
+coverage/
+
+# ==========================================
+# Python
+# ==========================================
+.venv/
+venv/
+env/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.tox/
+.nox/
+*.pyc
+*.pyo
+*.pyd
+.coverage
+htmlcov/
+
+# ==========================================
+# Android / Gradle / Java / Maven
+# ==========================================
+.gradle/
+build/
+.cxx/
+target/
+.externalNativeBuild/
+*.class
+*.iml
+*.hprof
+*.apk
+*.aab
+*.war
+*.ear
+
+# ==========================================
+# IDE
+# ==========================================
+.idea/
+# .vscode/  # Keep shared VS Code settings
+
+# ==========================================
+# Git
+# ==========================================
+# .git is automatically managed by Git
+
+# ==========================================
+# Logs / Temporary files
+# ==========================================
+*.log
+*.tmp
+*.bak
+*.swp
+tmp/
+temp/
+
+
+# ==========================================
+# Secrets / Credentials
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# ==========================================
+# Operating system files
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+
+# ==========================================
+# Database files and backups
+# ==========================================
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.sql.gz
+*.zip
