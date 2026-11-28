@@ -1,352 +1,841 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-     <meta charset="UTF-8">
-     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-     <title>Index</title>
-     <style>
-          
-     
-          .container {
-              display: flex;
-              flex-wrap: wrap;
-              padding: 20px;
-              gap: 20px;
-              justify-content: center;
-              align-content: center;
-          }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0a0c">
+    <title>Code & Notes | Resource Hub</title>
 
-          .file-card{
-               display: flex;
-               flex-direction: column;
-               row-gap: 10px;
-               padding: 10px;
-               border: 1px solid;
-               flex: 0 1 calc(100% / 5 - 20px);
-               box-sizing: border-box;
-               text-align: center;
-               text-decoration: none;
-          }
-          .file-link{
-               padding: 10px;
-               border: 1px solid;
-               flex: 0 1 calc(100% / 5 - 20px);
-               box-sizing: border-box;
-               text-align: center;
-               text-decoration: none;
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --surface: #121419;
+            --surface-hover: #191c23;
+            --border: #292d36;
+            --accent: #e5a93c;
+            --accent-light: #ffd27a;
+            --text: #e8e9ed;
+            --muted: #9298a5;
+            --button: #20232b;
+            --success: #45c49a;
+            --danger: #ff6b6b;
+        }
 
-          }
-          .source-link{ 
-               background-color: whitesmoke;
-               border: 1px solid;
-               color: blue;
-               padding: 10px;
-               border: 1px solid;
-               flex: 0 1 calc(100% / 5 - 20px);
-               box-sizing: border-box;
-               text-align: center;
-               text-decoration: none;
-               
-          }
-          @media (max-width: 600px) {
-              .file-card {
-                  flex: 0 1 100%;
-              }
-          }
-          .source-link {
-            display: inline-block;
-            margin: 5px;
-            padding: 6px 12px;
-            background: #2c3e50;
-            color: white;
-            text-decoration: none;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont,
+                "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            padding: 30px 4%;
+        }
+
+        /* Header */
+
+        .header {
+            max-width: 1500px;
+            margin: 0 auto 30px;
+        }
+
+        .header-top {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: clamp(25px, 4vw, 38px);
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .header h1 span {
+            color: var(--accent);
+        }
+
+        .header-description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 9px;
+        }
+
+        .header-line {
+            width: 65px;
+            height: 3px;
+            background: var(--accent);
+            margin: 17px auto 0;
             border-radius: 5px;
-          }
-          .source-link:hover {
-            background: #34495e;
-          }
+        }
 
+        /* Search */
 
-     </style>
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 220px;
+            max-width: 450px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 13px 15px 13px 42px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 17px;
+        }
+
+        .resource-count {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .resource-count strong {
+            color: var(--accent);
+        }
+
+        /* Resource Grid */
+
+        .container-fluid {
+            width: 100%;
+            max-width: 1500px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fill,
+                minmax(220px, 1fr)
+            );
+            gap: 15px;
+        }
+
+        .file-card {
+            min-width: 0;
+            min-height: 125px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: 0.2s ease;
+        }
+
+        .file-card::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: transparent;
+            transition: background 0.2s;
+        }
+
+        .file-card:hover {
+            background: var(--surface-hover);
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+        }
+
+        .file-card:hover::before {
+            background: var(--accent);
+        }
+
+        .file-title {
+            display: block;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 650;
+            line-height: 1.5;
+            margin-bottom: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .file-number {
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Buttons */
+
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: auto;
+        }
+
+        .btn-action {
+            flex: 1 1 auto;
+            min-width: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 9px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background: var(--button);
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-action:hover {
+            color: var(--accent-light);
+            border-color: var(--accent);
+            background: #29251c;
+        }
+
+        .btn-open {
+            color: var(--accent);
+            border-color: #65502d;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        /* Empty Search */
+
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 55px 15px;
+            color: var(--muted);
+            grid-column: 1 / -1;
+        }
+
+        .empty-state strong {
+            display: block;
+            color: var(--text);
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        /* Footer */
+
+        .footer {
+            max-width: 1500px;
+            margin: 35px auto 0;
+            padding: 18px 0;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .footer span {
+            color: var(--accent);
+        }
+
+        /* Code Viewer Modal */
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(7px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .modal-container {
+            width: 96vw;
+            height: 92vh;
+            max-width: 1600px;
+            background: #111318;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 15px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-header {
+            min-height: 55px;
+            padding: 10px 16px;
+            background: #191c23;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-title {
+            min-width: 0;
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 650;
+            font-family: monospace;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .modal-controls {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .btn-modal {
+            padding: 7px 12px;
+            background: var(--button);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            color: var(--text);
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-modal:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn-close {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 25px;
+            padding: 0 5px;
+            cursor: pointer;
+        }
+
+        .btn-close:hover {
+            color: var(--danger);
+        }
+
+        .modal-body {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            padding: 20px;
+            background: #0d0f13;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal-body pre {
+            margin: 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: #d6d9e0;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            tab-size: 4;
+        }
+
+        .loading {
+            color: var(--accent);
+        }
+
+        /* Responsive */
+
+        @media (max-width: 600px) {
+            body {
+                padding: 22px 12px;
+            }
+
+            .container-fluid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .file-card {
+                min-height: 125px;
+                padding: 12px 10px;
+            }
+
+            .file-title {
+                font-size: 13px;
+                margin-bottom: 13px;
+            }
+
+            .btn-action {
+                font-size: 10px;
+                padding: 7px 5px;
+            }
+
+            .toolbar {
+                align-items: stretch;
+            }
+
+            .search-box {
+                max-width: none;
+            }
+
+            .resource-count {
+                text-align: right;
+            }
+
+            .modal-overlay {
+                padding: 0;
+            }
+
+            .modal-container {
+                width: 100%;
+                height: 100%;
+                border: none;
+                border-radius: 0;
+            }
+
+            .modal-header {
+                padding: 10px;
+            }
+
+            .modal-body {
+                padding: 13px;
+            }
+
+            .modal-body pre {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .container-fluid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
+
 <body>
-     <div class="container">
 
-  <div class="file-card">
-    <a href="./code/PSQL.html" target="_blank" class="file-link">PSQL</a>
-<a href="https://github.com/Aathi0001/html/blob/main/code/PSQL.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/PSQL.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+    <header class="header">
+        <div class="header-top">
+            <h1>Code & Notes <span>Index</span></h1>
+            <p class="header-description">
+                Your personal programming notes and learning resources
+            </p>
+            <div class="header-line"></div>
+        </div>
 
-<div class="file-card">
-    <a href="./code/php.html" target="_blank" class="file-link">PhP</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/php.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/php.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+        <div class="toolbar">
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search notes, languages, topics..."
+                    autocomplete="off"
+                >
+            </div>
 
-<div class="file-card">
-    <a href="./code/perl.html" target="_blank" class="file-link">Perl</a>
-<a href="https://github.com/Aathi0001/html/blob/main/code/perl.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/perl.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
-          
-  <div class="file-card">
-    <a href="./code/db.html" target="_blank" class="file-link">DB MySQL</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/db.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/db.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+            <div class="resource-count">
+                Showing <strong id="visibleCount">0</strong>
+                of <strong id="totalCount">0</strong> resources
+            </div>
+        </div>
+    </header>
 
-  <div class="file-card">
-    <a href="./code/java_notes.html" target="_blank" class="file-link">Java Notes</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/java_notes.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/java_notes.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+    <main class="container-fluid" id="resourceContainer">
 
-  <div class="file-card">
-    <a href="./code/regexp.html" target="_blank" class="file-link">RegExp</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/regexp.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/regexp.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+        <div class="empty-state" id="emptyState">
+            <strong>No resources found</strong>
+            Try another search term.
+        </div>
 
-  <div class="file-card">
-    <a href="./code/advjava.html" target="_blank" class="file-link">Advance Java Notes</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/advjava.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/advjava.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+    </main>
 
-          <div class="file-card">
-    <a href="./code/CSP_Note.html" target="_blank" class="file-link">CSP Notes</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/CSP_Note.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/CSP_Note.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
-
-          <div class="file-card">
-    <a href="./code/Algorithm/index.html" target="_blank" class="file-link">Algorithm Notes</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/Algorithm/index.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/Algorithm/index.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
-
-          <div class="file-card">
-    <a href="./code/as.html" target="_blank" class="file-link">Android Kotlin/JetPackCompose</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/as.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/as.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+    <footer class="footer">
+        Code & Notes Resource Hub
+        <br>
+        <span>Learn · Practice · Build</span>
+    </footer>
 
 
-            <div class="file-card">
-    <a href="./code/Angular.html" target="_blank" class="file-link">Angular Notes</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/Angular.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/Angular.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+    <!-- Fullscreen Source Code Viewer -->
 
-          <div class="file-card">
-    <a href="./code/yii.html" target="_blank" class="file-link">YII Notes</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/yii.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/yii.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+    <div
+        id="codeModal"
+        class="modal-overlay"
+        onclick="closeModalOnOutside(event)"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Source code viewer"
+    >
+        <div class="modal-container">
 
-          <div class="file-card">
-    <a href="./code/Git.html" target="_blank" class="file-link">Git Notes</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/Git.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/Git.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+            <div class="modal-header">
+                <span id="modalFileName" class="modal-title">
+                    Source Code
+                </span>
 
-          <div class="file-card">
-    <a href="./code/Work_Flow.html" target="_blank" class="file-link">Work Flow</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/Work_Flow.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/Work_Flow.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+                <div class="modal-controls">
+                    <button
+                        class="btn-modal"
+                        id="copyButton"
+                        onclick="copyCodeContent()"
+                    >
+                        Copy
+                    </button>
 
-          <div class="file-card">
-    <a href="./code/dir.html" target="_blank" class="file-link">Dir Structure</a>
-<a href="https://github.com/Aathi0001/html/blob/main/code/dir.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/dir.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
-          <div class="file-card">
-    <a href="./code/Web_Server.html" target="_blank" class="file-link">Web Server</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/Web_Server.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/Web_Server.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+                    <button
+                        class="btn-close"
+                        onclick="closeModal()"
+                        aria-label="Close"
+                    >
+                        &times;
+                    </button>
+                </div>
+            </div>
 
-          <div class="file-card">
-    <a href="./code/Django.html" target="_blank" class="file-link">Django</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/Django.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/Django.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+            <div class="modal-body">
+                <pre><code id="modalCodeDisplay">Loading...</code></pre>
+            </div>
 
-  <div class="file-card">
-    <a href="./code/Backend.html" target="_blank" class="file-link">Backend Foundation</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/Backend.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/Backend.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+        </div>
+    </div>
 
-          <div class="file-card">
-    <a href="./code/Operation.html" target="_blank" class="file-link">OS & Operations</a>
-<a href="https://github.com/Aathi0001/html/blob/main/code/Operation.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/Operation.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
 
-          <div class="file-card">
-    <a href="./code/program.html" target="_blank" class="file-link">Sample Program</a>
-<a href="https://github.com/Aathi0001/html/blob/main/code/program.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/program.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+    <script>
+        const GITHUB_BASE =
+            "https://github.com/Aathi0001/html/blob/main/";
 
-          <div class="file-card">
-    <a href="./code/valid.html" target="_blank" class="file-link">Valid</a>
-<a href="https://github.com/Aathi0001/html/blob/main/code/valid.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/valid.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+        const RAW_BASE =
+            "https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/";
 
-  <div class="file-card">
-    <a href="./code/react.html" target="_blank" class="file-link">ReactJS Notes</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/react.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/react.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+        // All your existing resources
 
-  <div class="file-card">
-    <a href="./code/python.html" target="_blank" class="file-link">Python Notes</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/python.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/python.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
-          
-  <div class="file-card">
-    <a href="./code/SoftwareEngineering.html" target="_blank" class="file-link">Software Engineering</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/SoftwareEngineering.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/SoftwareEngineering.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+        const resources = [
+            ["PSQL", "code/PSQL.html"],
+            ["PHP", "code/php.html"],
+            ["Perl", "code/perl.html"],
+            ["DB MySQL", "code/db.html"],
+            ["Java Notes", "code/java_notes.html"],
+            ["RegExp", "code/regexp.html"],
+            ["Advance Java Notes", "code/advjava.html"],
+            ["CSP Notes", "code/CSP_Note.html"],
+            ["Algorithm Notes", "code/Algorithm/index.html"],
+            ["Android Kotlin / Jetpack Compose", "code/as.html"],
+            ["Angular Notes", "code/Angular.html"],
+            ["Yii Notes", "code/yii.html"],
+            ["Git Notes", "code/Git.html"],
+            ["Work Flow", "code/Work_Flow.html"],
+            ["Directory Structure", "code/dir.html"],
+            ["Web Server", "code/Web_Server.html"],
+            ["Django", "code/Django.html"],
+            ["Backend Foundation", "code/Backend.html"],
+            ["OS & Operations", "code/Operation.html"],
+            ["Sample Program", "code/program.html"],
+            ["Valid", "code/valid.html"],
+            ["ReactJS Notes", "code/react.html"],
+            ["Python Notes", "code/python.html"],
+            ["Software Engineering", "code/SoftwareEngineering.html"],
+            ["Linux Index", "code/Linuxs.html"],
+            ["Vim Shortcuts", "code/vimShortcuts.html"],
+            ["Algorithm", "code/algorithm.html"],
+            ["Data Structure", "code/datastructure.html"],
+            ["HTML", "code/html.html"],
+            ["CSS Selectors", "code/css_selectors.html"],
+            ["CSS Properties", "code/css_properties.html"],
+            ["CSS Display & Positions", "code/css_display.html"],
+            ["JavaScript", "code/js.html"],
+            ["Position Assignment", "code/position_ag.html"],
+            ["Java Program", "code/java.html"],
+            ["ReactJS Program", "code/ReactJSProgram.html"],
+            ["Advanced Java Program", "code/advjavaprogram.html"],
+            ["RDBMS", "code/RDBMS.html"],
+            ["Linux Commands", "code/linux.html"],
+            ["Security", "code/security.html"],
+            ["ChessBoard Assignment", "code/chess.html"],
+            ["List Assignment", "code/list_as.html"],
+            ["Table Assignment", "code/table_as.html"],
+            ["Poster Assignment", "code/flex_poster_as.html"]
+        ];
 
-  <div class="file-card">
-    <a href="./code/Linuxs.html" target="_blank" class="file-link">Linux Index</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/Linuxs.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/Linuxs.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+        const container =
+            document.getElementById("resourceContainer");
 
-  <div class="file-card">
-    <a href="./code/vimShortcuts.html" target="_blank" class="file-link">Vim Shortcuts</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/vimShortcuts.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/vimShortcuts.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
-          <div class="file-card">
-    <a href="./code/algorithm.html" target="_blank" class="file-link">Algorithm</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/algorithm.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/algorithm.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+        const searchInput =
+            document.getElementById("searchInput");
 
-<div class="file-card">
-    <a href="./code/datastructure.html" target="_blank" class="file-link">Data Structure</a>
-<a href="https://github.com/Aathi0001/html/blob/main/code/datastructure.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/datastructure.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
-  <div class="file-card">
-    <a href="./code/html.html" target="_blank" class="file-link">HTML</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/html.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/html.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+        const emptyState =
+            document.getElementById("emptyState");
 
-  <div class="file-card">
-    <a href="./code/css_selectors.html" target="_blank" class="file-link">CSS Selectors</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/css_selectors.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/css_selectors.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
 
-  <div class="file-card">
-    <a href="./code/css_properties.html" target="_blank" class="file-link">CSS Properties</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/css_properties.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/css_properties.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+        // Generate resource cards
 
-  <div class="file-card">
-    <a href="./code/css_display.html" target="_blank" class="file-link">CSS Display, Positions, etc.</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/css_display.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/css_display.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+        function renderResources() {
 
-  <div class="file-card">
-    <a href="./code/js.html" target="_blank" class="file-link">JavaScript</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/js.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/js.html" target="_blank" class="source-link">Raw Source</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/script.js" target="_blank" class="source-link">View Script (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/script.js" target="_blank" class="source-link">Raw Script</a>
-  </div>
+            const searchText =
+                searchInput.value.trim().toLowerCase();
 
-  <div class="file-card">
-    <a href="./code/position_ag.html" target="_blank" class="file-link">Display, Position, etc. Assignment</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/position_ag.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/position_ag.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+            container.querySelectorAll(".file-card")
+                .forEach(card => card.remove());
 
-  <div class="file-card">
-    <a href="./code/java.html" target="_blank" class="file-link">Java Program</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/java.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/java.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+            let visible = 0;
 
-  <div class="file-card">
-    <a href="./code/ReactJSProgram.html" target="_blank" class="file-link">ReactJS Program</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/ReactJSProgram.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/ReactJSProgram.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+            resources.forEach(([title, path], index) => {
 
-  <div class="file-card">
-    <a href="./code/advjavaprogram.html" target="_blank" class="file-link">Adv Java Program</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/advjavaprogram.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/advjavaprogram.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+                if (!title.toLowerCase().includes(searchText) &&
+                    !path.toLowerCase().includes(searchText)) {
+                    return;
+                }
 
-<div class="file-card">
-    <a href="./code/RDBMS.html" target="_blank" class="file-link">RDBMS</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/RDBMS.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/RDBMS.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+                visible++;
 
-  <div class="file-card">
-    <a href="./code/linux.html" target="_blank" class="file-link">Linux Commands</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/linux.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/linux.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
-<div class="file-card">
-    <a href="./code/security.html" target="_blank" class="file-link">security</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/security.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/security.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
-  <div class="file-card">
-    <a href="./code/chess.html" target="_blank" class="file-link">ChessBoard Assignment</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/chess.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/chess.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+                const card = document.createElement("article");
+                card.className = "file-card";
 
-  <div class="file-card">
-    <a href="./code/list_as.html" target="_blank" class="file-link">List Assignment</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/list_as.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/list_as.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+                const number = String(index + 1).padStart(2, "0");
 
-  <div class="file-card">
-    <a href="./code/table_as.html" target="_blank" class="file-link">Table Assignment</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/table_as.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/table_as.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
+                const titleElement = document.createElement("div");
 
-  <div class="file-card">
-    <a href="./code/flex_poster_as.html" target="_blank" class="file-link">Poster Assignment</a>
-    <a href="https://github.com/Aathi0001/html/blob/main/code/flex_poster_as.html" target="_blank" class="source-link">View Source (GitHub)</a>
-    <a href="https://raw.githubusercontent.com/Aathi0001/html/refs/heads/main/code/flex_poster_as.html" target="_blank" class="source-link">Raw Source</a>
-  </div>
-</div>
+                const numberElement = document.createElement("span");
+                numberElement.className = "file-number";
+                numberElement.textContent = "RESOURCE " + number;
+
+                const nameElement = document.createElement("span");
+                nameElement.className = "file-title";
+                nameElement.textContent = title;
+
+                titleElement.append(numberElement, nameElement);
+
+                const actions = document.createElement("div");
+                actions.className = "action-group";
+
+                actions.append(
+                    createLink("Open", path, "btn-action btn-open"),
+                    createButton("View Code", () => viewCode(path, path)),
+                    createLink("GitHub", GITHUB_BASE + path, "btn-action"),
+                    createLink("Raw", RAW_BASE + path, "btn-action")
+                );
+
+                // JavaScript has a separate JS source file too
+
+                if (path === "code/js.html") {
+                    actions.append(
+                        createLink(
+                            "JS File",
+                            GITHUB_BASE + "code/script.js",
+                            "btn-action"
+                        )
+                    );
+
+                    actions.append(
+                        createLink(
+                            "Raw JS",
+                            RAW_BASE + "code/script.js",
+                            "btn-action"
+                        )
+                    );
+                }
+
+                card.append(titleElement, actions);
+                container.appendChild(card);
+            });
+
+            document.getElementById("visibleCount").textContent = visible;
+            document.getElementById("totalCount").textContent =
+                resources.length;
+
+            emptyState.style.display =
+                visible === 0 ? "block" : "none";
+        }
+
+
+        function createLink(label, url, className) {
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.className = className;
+            link.textContent = label;
+
+            return link;
+        }
+
+
+        function createButton(label, callback) {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "btn-action";
+            button.textContent = label;
+            button.addEventListener("click", callback);
+
+            return button;
+        }
+
+
+        // Search
+
+        searchInput.addEventListener("input", renderResources);
+
+
+        // Source code viewer
+
+        async function viewCode(filePath, fileName) {
+
+            const modal =
+                document.getElementById("codeModal");
+
+            const title =
+                document.getElementById("modalFileName");
+
+            const codeDisplay =
+                document.getElementById("modalCodeDisplay");
+
+            const copyButton =
+                document.getElementById("copyButton");
+
+            title.textContent = fileName;
+            codeDisplay.textContent = "Fetching source code...";
+            codeDisplay.className = "loading";
+
+            copyButton.textContent = "Copy";
+            modal.style.display = "flex";
+
+            try {
+
+                const response = await fetch(filePath, {
+                    cache: "no-store"
+                });
+
+                if (!response.ok) {
+                    throw new Error(
+                        "HTTP " + response.status +
+                        " - " + response.statusText
+                    );
+                }
+
+                const code = await response.text();
+
+                codeDisplay.textContent = code;
+                codeDisplay.className = "";
+
+            } catch (error) {
+
+                codeDisplay.textContent =
+                    "Unable to load source code.\n\n" +
+                    error.message +
+                    "\n\nCheck that the file exists and that " +
+                    "you are opening this page through a local " +
+                    "web server or website.";
+
+                codeDisplay.className = "";
+            }
+        }
+
+
+        function closeModal() {
+
+            document.getElementById("codeModal").style.display = "none";
+        }
+
+
+        function closeModalOnOutside(event) {
+
+            if (event.target.id === "codeModal") {
+                closeModal();
+            }
+        }
+
+
+        // Copy source code
+
+        async function copyCodeContent() {
+
+            const code =
+                document.getElementById("modalCodeDisplay").textContent;
+
+            const button =
+                document.getElementById("copyButton");
+
+            try {
+
+                await navigator.clipboard.writeText(code);
+
+                button.textContent = "Copied!";
+
+            } catch (error) {
+
+                button.textContent = "Copy failed";
+            }
+
+            setTimeout(() => {
+                button.textContent = "Copy";
+            }, 1500);
+        }
+
+
+        // Keyboard shortcuts
+
+        document.addEventListener("keydown", event => {
+
+            if (event.key === "Escape") {
+                closeModal();
+            }
+
+            if (
+                event.key === "/" &&
+                document.activeElement !== searchInput
+            ) {
+                event.preventDefault();
+                searchInput.focus();
+            }
+        });
+
+
+        // Initial rendering
+
+        renderResources();
+
+    </script>
 
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
