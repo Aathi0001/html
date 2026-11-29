@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Organized backup, GitHub, Cloudflare bridge, and database migration guide for Anime Hub and related projects.">
+<title>Project Backup & Deployment Guide</title>
+
+<style>
+:root {
+  --bg: #0b1120;
+  --surface: #151e2e;
+  --surface-alt: #1b2638;
+  --ink: #e5eaf3;
+  --muted: #9aa8bd;
+  --line: #29364a;
+
+  --accent: #8b9cff;
+  --accent-soft: #202c48;
+
+  --code: #080d18;
+  --code-ink: #e6edf7;
+
+  --green: #4ade9a;
+  --amber: #fbbf24;
+
+  --shadow: 0 8px 28px rgba(0, 0, 0, .25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Links */
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: #b4beff;
+  text-decoration: underline;
+}
+
+/* Header */
+header {
+  background: linear-gradient(
+    130deg,
+    #080d18,
+    #17264a 65%,
+    #293d78
+  );
+  color: #fff;
+  padding: 54px 24px 42px;
+}
+
+.hero {
+  max-width: 1180px;
+  margin: auto;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: .8;
+}
+
+h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.12;
+  margin: 10px 0;
+  color: #fff;
+}
+
+header p {
+  max-width: 760px;
+  color: #cbd6f5;
+  margin: 12px 0 0;
+  font-size: 16px;
+}
+
+/* Main layout */
+.layout {
+  max-width: 1180px;
+  margin: 28px auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 24px;
+}
+
+/* Navigation */
+nav {
+  position: sticky;
+  top: 18px;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+}
+
+nav strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+nav a {
+  display: block;
+  padding: 7px 9px;
+  border-radius: 8px;
+  color: #c5d0e0;
+  font-size: 13px;
+  transition: background .2s, color .2s;
+}
+
+nav a:hover {
+  background: var(--accent-soft);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Main content */
+main {
+  min-width: 0;
+}
+
+section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 26px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 20px;
+}
+
+/* Headings */
+h2 {
+  font-size: 23px;
+  line-height: 1.25;
+  margin: 0 0 14px;
+  color: #f1f5fb;
+}
+
+h3 {
+  font-size: 17px;
+  margin: 22px 0 8px;
+  color: #dce6f5;
+}
+
+p {
+  margin: 8px 0 12px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Callouts */
+.callout {
+  border-left: 4px solid var(--accent);
+  background: #202c48;
+  color: #dce6ff;
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin: 14px 0;
+}
+
+.warning {
+  border-left-color: #e5a52b;
+  background: #332817;
+  color: #ffe4a6;
+}
+
+.success {
+  border-left-color: #35bd83;
+  background: #142e27;
+  color: #b9f5d8;
+}
+
+/* Pills / labels */
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  border-radius: 99px;
+  padding: 3px 8px;
+  background: #29364a;
+  color: #c5d0e0;
+  margin-right: 6px;
+}
+
+.pill.green {
+  background: #153b30;
+  color: #4ade9a;
+}
+
+.pill.amber {
+  background: #3b3019;
+  color: #fbbf24;
+}
+
+/* Code blocks */
+pre {
+  position: relative;
+  background: var(--code);
+  color: var(--code-ink);
+  padding: 18px;
+  border: 1px solid #263247;
+  border-radius: 11px;
+  overflow: auto;
+  font: 13px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+  margin: 10px 0 16px;
+  white-space: pre;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: #b9c8ff;
+}
+
+/* Copy button */
+.copy {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  border: 1px solid #53627a;
+  background: #26354c;
+  color: #fff;
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.copy:hover {
+  background: #3b4d68;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 18px;
+  font-size: 14px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+th {
+  background: #202b3e;
+  color: #e5eaf3;
+  font-weight: 650;
+}
+
+td {
+  color: #d0d9e8;
+}
+
+tr:hover td {
+  background: rgba(139, 156, 255, .045);
+}
+
+/* Expandable details */
+details {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  margin: 12px 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+summary {
+  cursor: pointer;
+  padding: 13px 15px;
+  font-weight: 650;
+  background: #1b2638;
+  color: #e5eaf3;
+  transition: background .2s;
+}
+
+summary:hover {
+  background: #25334a;
+}
+
+details .inside {
+  padding: 0 15px 12px;
+}
+
+/* Lists */
+ul,
+ol {
+  padding-left: 22px;
+}
+
+li {
+  margin: 5px 0;
+  color: #d0d9e8;
+}
+
+/* Grid and cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 15px;
+  background: #192437;
+  transition: border-color .2s, background .2s;
+}
+
+.card:hover {
+  border-color: #46577a;
+  background: #1d2a40;
+}
+
+.card h3 {
+  margin: 0 0 6px;
+}
+
+/* Footer */
+footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #465570 #111a29;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111a29;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #465570;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #627493;
+}
+
+/* Responsive */
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  nav {
+    position: relative;
+    top: auto;
+    max-height: none;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Print */
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  header {
+    padding: 25px;
+    background: #18264b !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  nav,
+  .copy {
+    display: none !important;
+  }
+
+  .layout {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+
+  section {
+    box-shadow: none;
+    break-inside: avoid;
+    background: #fff;
+    color: #000;
+  }
+
+  details {
+    break-inside: avoid;
+    background: #fff;
+  }
+
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #f1f1f1;
+    color: #000;
+  }
+
+  th {
+    background: #eee;
+    color: #000;
+  }
+
+  td {
+    color: #000;
+  }
+}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="hero">
+    <div class="eyebrow">Technical reference · Windows / PowerShell / MySQL</div>
+    <h1>Project Backup &amp; Deployment Guide</h1>
+    <p>A consolidated reference for source-code backups, ZIP archives, GitHub repositories, the Cloudflare–TiDB bridge, and MySQL database migration for Anime Hub and related projects.</p>
+  </div>
+</header>
+
+<div class="layout">
+<nav aria-label="Page navigation">
+  <strong>Contents</strong>
+  <a href="#start">Start here</a>
+  <a href="#robocopy">Source backups (Robocopy)</a>
+  <a href="#zip">ZIP backup scripts</a>
+  <a href="#github">GitHub setup</a>
+  <a href="#bridge">Cloudflare–TiDB bridge</a>
+  <a href="#remote-dump">PythonAnywhere database export</a>
+  <a href="#local-dump">Local MySQL backups</a>
+  <a href="#split">Large image-table backups</a>
+  <a href="#sync">Local-to-TiDB sync helper</a>
+  <a href="#restore">Restore reference</a>
+  <a href="#checks">Database checks</a>
+</nav>
+
+<main>
+<section id="start">
+  <h2>Start here</h2>
+  <p>This guide combines repeated commands into reusable templates. Replace example paths with the real paths on your computer before running them.</p>
+  <div class="callout warning"><strong>Credential safety:</strong> Never put database passwords, bridge tokens, or API secrets in this HTML file, Git repositories, screenshots, or chat messages. The credentials in the original notes should be rotated. Store replacement values in environment variables or your hosting provider's secret manager.</div>
+  <div class="callout"><strong>Backup rule:</strong> A source-code ZIP, a Git remote, and a database dump protect different things. Keep all three where appropriate. Excluding <code>.git</code> from a ZIP means Git history is not included in that ZIP; GitHub is the separate history/remote copy.</div>
+  <div class="grid">
+    <div class="card"><h3>1 · Source backup</h3><p class="muted">Robocopy copies project files while excluding regenerable caches and dependencies.</p></div>
+    <div class="card"><h3>2 · ZIP archive</h3><p class="muted">PowerShell creates portable, version-labelled project archives.</p></div>
+    <div class="card"><h3>3 · GitHub</h3><p class="muted">Private repositories store committed source and Git history.</p></div>
+    <div class="card"><h3>4 · Database protection</h3><p class="muted">SQL dumps and the sync helper protect database contents and changes.</p></div>
+  </div>
+</section>
+
+<section id="robocopy">
+  <h2>Source backups with Robocopy</h2>
+  <p>Robocopy copies project folders to a backup location. These templates exclude common generated files and folders; they do not delete files from the source.</p>
+  <h3>Common exclusions by technology</h3>
+  <table>
+    <thead><tr><th>Project type</th><th>Keep</th><th>Usually exclude</th></tr></thead>
+    <tbody>
+      <tr><td>Django / Flask / Streamlit</td><td>Python source, templates, static assets, migrations, requirements, configuration, SQLite DB files if required</td><td><code>__pycache__</code>, virtual environments, pytest cache, bytecode, temporary logs</td></tr>
+      <tr><td>Angular</td><td><code>src</code>, assets, package files, Angular and TypeScript configuration</td><td><code>node_modules</code>, <code>.angular</code>, generated <code>dist</code></td></tr>
+      <tr><td>Android</td><td>Kotlin/Java, Python assets, manifests, resources, Gradle wrapper and build files</td><td><code>.gradle</code>, <code>build</code>, <code>.cxx</code>, IDE cache, machine-specific <code>local.properties</code></td></tr>
+      <tr><td>PyInstaller</td><td>Python source, <code>.spec</code>, hooks, assets, icons, requirements</td><td>Generated <code>build</code>/<code>dist</code>, virtual environments, bytecode</td></tr>
+      <tr><td>Spring Boot</td><td><code>src</code>, resources, Maven/Gradle files and wrappers</td><td><code>target</code>, generated <code>build</code>, <code>.gradle</code>, IDE metadata, compiled classes</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warning">Do not exclude a folder if it contains unique data you cannot regenerate. In particular, check uploads, media, local databases, certificates, and configuration files before backing up.</div>
+  <h3>Reusable Robocopy templates</h3>
+  <p>Use the template matching the project. Change both paths.</p>
+  <details open>
+    <summary>Python projects — Django, Flask, Streamlit, PyInstaller</summary>
+    <div class="inside"><pre><button class="copy" type="button">Copy</button><code>robocopy "C:\Path\To\PythonProject" "D:\Backup\PythonProject" /E /ZB /R:3 /W:2 /XD "__pycache__" ".pytest_cache" ".venv" "venv" "env" "build" "dist" ".git" ".idea" /XF "*.pyc" "*.pyo" "*.log"</code></pre></div>
+  </details>
+  <details>
+    <summary>Angular projects</summary>
+    <div class="inside"><pre><button class="copy" type="button">Copy</button><code>robocopy "C:\Path\To\AngularProject" "D:\Backup\AngularProject" /E /ZB /R:3 /W:2 /XD "node_modules" ".angular" "dist" ".git" ".vscode" ".idea" /XF "*.log"</code></pre></div>
+  </details>
+  <details>
+    <summary>Android projects</summary>
+    <div class="inside"><pre><button class="copy" type="button">Copy</button><code>robocopy "C:\Path\To\AndroidProject" "D:\Backup\AndroidProject" /E /R:3 /W:2 /XD ".idea" ".gradle" "build" ".cxx" "captures" /XF "*.iml" "local.properties"</code></pre></div>
+  </details>
+  <details>
+    <summary>Java Spring Boot projects</summary>
+    <div class="inside"><pre><button class="copy" type="button">Copy</button><code>robocopy "C:\Path\To\SpringBootProject" "D:\Backup\SpringBootProject" /E /ZB /R:3 /W:2 /XD "target" "build" ".gradle" ".idea" ".metadata" "bin" ".git" /XF "*.class" "*.log" "*.iml"</code></pre></div>
+  </details>
+  <h3>Actual Android project copies</h3>
+  <pre><button class="copy" type="button">Copy</button><code>robocopy "C:\Users\Aathi\AndroidStudioProjects\AnimeApp" "D:\Workspace\projects\1-anime-hub\src\0_Anime_App_5000" /E /R:3 /W:2 /XD ".idea" ".gradle" "build" ".cxx" "captures" /XF "*.iml" "local.properties"
+
+robocopy "C:\Users\Aathi\AndroidStudioProjects\PersonalHub" "D:\Workspace\projects\2-personal-hub\src\Personal_Hub_App_Token_Based" /E /R:3 /W:2 /XD ".idea" ".gradle" "build" ".cxx" "captures" /XF "*.iml" "local.properties"
+
+robocopy "C:\Users\Aathi\AndroidStudioProjects\Codebase" "D:\Workspace\projects\3-code-base\src\5_CodeBase_App" /E /R:3 /W:2 /XD ".idea" ".gradle" "build" ".cxx" "captures" /XF "*.iml" "local.properties"</code></pre>
+  <p class="muted">Robocopy exit codes 0–7 generally indicate success or success with differences; 8 or higher indicates a failure. Check the exit code instead of assuming every non-zero result is an error.</p>
+</section>
+
+<section id="zip">
+  <h2>ZIP backups — reusable PowerShell script</h2>
+  <p>The original notes had several nearly identical ZIP scripts. This single function handles all listed project groups. It creates a clean temporary copy, compresses it, and removes the temporary folder after a successful archive.</p>
+  <div class="callout warning">The script deletes and recreates its own <code>_temp</code> folder and overwrites the target ZIP. Do not use those names for folders containing your only copy of important data.</div>
+  <pre><button class="copy" type="button">Copy</button><code>Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+$excludeDirs = @(
+    "__pycache__", ".pytest_cache", ".venv", "venv", "env",
+    "node_modules", ".angular", "dist", ".idea", ".vscode",
+    ".gradle", "build", ".cxx", "captures", ".git",
+    "target", ".metadata", "bin", ".settings"
+)
+
+$excludeFiles = @(
+    "*.pyc", "*.pyo", "*.iml", "local.properties",
+    "*.class", "*.log", "*.tmp"
+)
+
+function Backup-ProjectZip {
+    param(
+        [string]$SourcePath,
+        [string]$ZipPath
+    )
+
+    if (-not (Test-Path $SourcePath)) {
+        Write-Host "Source not found: $SourcePath" -ForegroundColor Red
+        return
+    }
+
+    $tempPath = "${SourcePath}_temp"
+
+    if (Test-Path $tempPath) {
+        Remove-Item $tempPath -Recurse -Force
+    }
+    if (Test-Path $ZipPath) {
+        Remove-Item $ZipPath -Force
+    }
+
+    Write-Host "Copying: $SourcePath" -ForegroundColor Cyan
+
+    robocopy $SourcePath $tempPath /E /R:2 /W:1 /XD $excludeDirs /XF $excludeFiles
+    $copyCode = $LASTEXITCODE
+
+    if ($copyCode -ge 8) {
+        Write-Host "Robocopy failed with exit code $copyCode" -ForegroundColor Red
+        return
+    }
+
+    Write-Host "Creating ZIP: $ZipPath" -ForegroundColor Green
+    [System.IO.Compression.ZipFile]::CreateFromDirectory($tempPath, $ZipPath)
+
+    if (Test-Path $ZipPath) {
+        Remove-Item $tempPath -Recurse -Force
+        Write-Host "Backup completed: $ZipPath" -ForegroundColor Green
+    }
+}
+
+# PERSONAL HUB — Django and Angular
+$personalBase = "D:\Workspace\projects\2-personal-hub\src"
+$personalProjects = @(
+    "personalhub-app-token-based-django-8003",
+    "personalhub-web-jwt-based-angular-4201-django-8001",
+    "personalhub-web-token-based-angular-4202-django-8002"
+)
+
+foreach ($name in $personalProjects) {
+    Backup-ProjectZip "$personalBase\$name" "$personalBase\${name}_v2.zip"
+}
+
+# ANIME HUB
+$animeBase = "D:\Workspace\projects\1-anime-hub\src"
+$animeProjects = [ordered]@{
+    "0_Anime_App_5000"                      = "v2"
+    "1_Anime_Admin_5001"                    = "v2"
+    "2_Anime_App_Download_Sync_Server_5002" = "v1"
+    "3_Anime_Web_5003"                      = "v1"
+    "4_Anime_Desktop_5004"                  = "v2"
+    "5_Anime_Web_Sync_Server"               = "v1"
+}
+
+foreach ($name in $animeProjects.Keys) {
+    $version = $animeProjects[$name]
+    Backup-ProjectZip "$animeBase\$name" "$animeBase\${name}_${version}.zip"
+}
+
+# CODEBASE
+$codeBase = "D:\Workspace\projects\3-code-base\src"
+$codeProjects = [ordered]@{
+    "1_CodeBase_Admin_5005"      = "v2"
+    "2_CodeBase_App_Server_5006" = "v1"
+    "3_CodeBase_Web_5007"        = "v1"
+    "4_CodeBase_Web_Server"      = "v1"
+    "5_CodeBase_App"             = "v1"
+}
+
+foreach ($name in $codeProjects.Keys) {
+    $version = $codeProjects[$name]
+    Backup-ProjectZip "$codeBase\$name" "$codeBase\${name}_${version}.zip"
+}
+
+# JAVA CODE RUNNER
+$javaBase = "D:\Workspace\projects\9-code-runner\src"
+Backup-ProjectZip "$javaBase\coderunner-java-8080" "$javaBase\coderunner-java-8080_v1.zip"
+
+# API MONITOR
+$apiBase = "D:\Workspace\projects\13-apimonitor\src"
+$apiProjects = @(
+    "api-monitor-local-angular-4203-fastapi-8018",
+    "api-monitor-web-angular-4204-fastapi-8019"
+)
+
+foreach ($name in $apiProjects) {
+    Backup-ProjectZip "$apiBase\$name" "$apiBase\${name}_v1.zip"
+}
+
+Write-Host "All configured ZIP backup jobs finished." -ForegroundColor Yellow</code></pre>
+  <p class="muted">Run only the project groups you want to back up by commenting out the other sections. The ZIP includes the files copied by Robocopy, not the excluded dependency folders or Git history.</p>
+</section>
+
+<section id="github">
+  <h2>GitHub — create private repositories and push code</h2>
+  <h3>1. Install and authenticate GitHub CLI</h3>
+  <pre><button class="copy" type="button">Copy</button><code>gh --version
+
+# Install if it is not already installed
+winget install --id GitHub.cli
+
+# Close and reopen PowerShell, then authenticate
+gh auth login
+
+# Verify authentication and account
+gh auth status
+gh api user --jq .login</code></pre>
+  <p>Choose GitHub.com, HTTPS, and browser authentication when prompted.</p>
+  <h3>2. Create the private repositories</h3>
+  <pre><button class="copy" type="button">Copy</button><code>$repositories = @(
+    "Anime-Hub",
+    "Personal-Hub",
+    "CodeBase-Hub",
+    "E-Commerce",
+    "Portfolio",
+    "Todo-List",
+    "Event-Management",
+    "Learning-Images",
+    "Code-Runner",
+    "Phishing-URL-Detector",
+    "TechReview-Blog",
+    "Travel-Blog",
+    "API-Monitor",
+    "Centralized-Database",
+    "HTML-Project"
+)
+
+$githubUser = gh api user --jq .login
+Write-Host "GitHub account: $githubUser" -ForegroundColor Cyan
+
+foreach ($repo in $repositories) {
+    gh repo view "$githubUser/$repo" *> $null
+
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "Already exists: $repo" -ForegroundColor Yellow
+        continue
+    }
+
+    gh repo create "$repo" --private --confirm
+
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "Created: $repo" -ForegroundColor Green
+    } else {
+        Write-Host "Creation failed: $repo" -ForegroundColor Red
+    }
+}
+
+gh repo list --limit 100</code></pre>
+  <p>This creates repositories only. It does not upload local project files.</p>
+  <h3>3. Initialize a project and push it</h3>
+  <p>Run these commands from the local project folder. Use the matching repository URL.</p>
+  <pre><button class="copy" type="button">Copy</button><code># Optional: copy your shared ignore file into this project
+Copy-Item "D:\Workspace\.gitignore" ".\.gitignore"
+
+# Configure identity (one-time per Windows user)
+git config --global user.name "YOUR_GITHUB_USERNAME"
+git config --global user.email "YOUR_GITHUB_EMAIL"
+
+# Initialize, inspect, commit, and push
+git init -b main
+git status --short
+git add .
+git status
+git commit -m "Initial commit - Current working version"
+git log --oneline
+
+git remote add origin https://github.com/YOUR_GITHUB_USERNAME/Anime-Hub.git
+git remote -v
+git push -u origin main</code></pre>
+  <div class="callout warning">Check <code>git status</code> before committing. Never commit <code>.env</code>, passwords, bridge tokens, private keys, database dumps containing private data, or other secrets. Add them to <code>.gitignore</code>.</div>
+</section>
+
+<section id="bridge">
+  <h2>Cloudflare Worker — TiDB Cloud bridge</h2>
+  <p>This is the setup reference for the existing Worker. Keep its current Worker name and URL; do not create a second Worker unless you intentionally want one.</p>
+  <h3>1. Initialize the local Node project and install packages</h3>
+  <pre><button class="copy" type="button">Copy</button><code>cd D:\anime-db-bridge
+npm init -y
+npm install wrangler @tidbcloud/serverless</code></pre>
+  <h3>2. Authenticate with restricted permissions</h3>
+  <pre><button class="copy" type="button">Copy</button><code>npx wrangler login --scopes account:read user:read workers_scripts:write
+npx wrangler whoami</code></pre>
+  <p>Review the permissions shown in the browser before approving. Then configure the local Worker project to target the existing Worker.</p>
+  <h3>3. Add secrets without putting them in source code</h3>
+  <pre><button class="copy" type="button">Copy</button><code># Cloudflare prompts for each secret value; paste it directly into the prompt.
+npx wrangler secret put DATABASE_URL
+npx wrangler secret put BRIDGE_TOKEN
+
+# Generate a new random bridge token locally when required:
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"</code></pre>
+  <p>Use the TiDB connection string format required by the installed TiDB serverless driver. URL-encode special characters in the password if the connection URL requires it. Never write the actual connection string or token into this guide.</p>
+  <h3>4. Configure PythonAnywhere environment variables</h3>
+  <p>Set these in the PythonAnywhere WSGI configuration or the environment mechanism used by the application. Use the same newly rotated token as the Worker secret.</p>
+  <pre><button class="copy" type="button">Copy</button><code>import os
+
+os.environ["BRIDGE_TOKEN"] = "YOUR_NEW_BRIDGE_TOKEN"
+os.environ["CLOUDFLARE_URL"] = "https://YOUR-EXISTING-WORKER.workers.dev"</code></pre>
+  <h3>5. Deploy and test</h3>
+  <pre><button class="copy" type="button">Copy</button><code>npx wrangler deploy</code></pre>
+  <p>Test the Worker using a harmless SELECT request first. Send the authorization token through a local environment variable or secure secret store, not a script committed to Git.</p>
+  <details>
+    <summary>Example request body for a read-only test</summary>
+    <div class="inside"><pre><code>{
+  "database": "anime_db1",
+  "operation": "select",
+  "query": "SELECT title, description FROM anime WHERE anime_id = ?",
+  "params": [10],
+  "fetch": "one"
+}</code></pre></div>
+  </details>
+</section>
+
+<section id="remote-dump">
+  <h2>PythonAnywhere — export and download remote databases</h2>
+  <p>Use this flow when you need a full remote MySQL dump transferred to your local computer.</p>
+  <h3>1. Create a compressed dump on the server</h3>
+  <pre><button class="copy" type="button">Copy</button><code>mysqldump --no-tablespaces --single-transaction --quick --hex-blob \
+  -h YOUR_MYSQL_HOST -u YOUR_MYSQL_USER -p YOUR_DATABASE \
+  | gzip > /home/YOUR_USERNAME/YOUR_DATABASE.sql.gz</code></pre>
+  <p>Enter the password when prompted. Avoid placing passwords directly in the command line.</p>
+  <h3>2. Transfer using the existing helper scripts</h3>
+  <table>
+    <tbody>
+      <tr><th>Server script</th><td><code>DB_SQL_Download_From_Web_Server.py</code> — serves the generated archive from a protected download endpoint.</td></tr>
+      <tr><th>Client script</th><td><code>DB_SQL_Download_From_Web_Client.py</code> — downloads the archive to the local backup folder.</td></tr>
+    </tbody>
+  </table>
+  <p>Configure the server file path and the client download URL/output path in their respective scripts. Protect the download endpoint with authentication and remove old dump files when they are no longer needed.</p>
+</section>
+
+<section id="local-dump">
+  <h2>Local MySQL — full backups and TiDB restore</h2>
+  <h3>1. Create one combined backup of all six databases</h3>
+  <pre><button class="copy" type="button">Copy</button><code>mysqldump -h localhost -u root -p \
+  --single-transaction --routines --triggers --events --hex-blob \
+  --databases anime_db1 anime_db2 anime_db3 anime_db4 anime_db5 anime_db6 \
+  --result-file="D:\Anime_Backups\anime_mysql_backup.sql"</code></pre>
+  <h3>2. Or create separate database backups</h3>
+  <pre><button class="copy" type="button">Copy</button><code>$databases = @("anime_db1", "anime_db2", "anime_db3", "anime_db4", "anime_db5", "anime_db6")
+$backupDir = "D:\Anime_Backups"
+
+New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+
+foreach ($db in $databases) {
+    $output = Join-Path $backupDir "${db}_backup.sql"
+    Write-Host "Backing up $db ..." -ForegroundColor Cyan
+
+    & mysqldump -h localhost -u root -p --single-transaction `
+        --routines --triggers --events --hex-blob `
+        --databases $db "--result-file=$output"
+
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Backup failed: $db" -ForegroundColor Red
+    } else {
+        Write-Host "Backup created: $output" -ForegroundColor Green
+    }
+}</code></pre>
+  <p class="muted">The separate-dump loop may prompt for the local MySQL password for each database. If your MySQL client does not accept repeated interactive prompts in this loop, run the six commands individually.</p>
+  <h3>3. Connect to TiDB Cloud</h3>
+  <pre><button class="copy" type="button">Copy</button><code>mysql -h YOUR_TIDB_HOST -P 4000 -u "YOUR_TIDB_USERNAME" \
+  --ssl-mode=VERIFY_IDENTITY \
+  --ssl-ca="D:\Anime_Backups\isrgrootx1.pem" -p</code></pre>
+  <h3>4. Restore a SQL file to TiDB</h3>
+  <p>Run from Windows CMD or PowerShell using the MySQL client. Use the correct connection options and enter the password when prompted.</p>
+  <pre><button class="copy" type="button">Copy</button><code>mysql -h YOUR_TIDB_HOST -P 4000 -u "YOUR_TIDB_USERNAME" \
+  --ssl-mode=VERIFY_IDENTITY \
+  --ssl-ca="D:\Anime_Backups\isrgrootx1.pem" -p \
+  < "D:\Anime_Backups\anime_mysql_backup.sql"</code></pre>
+  <div class="callout warning">Before restoring, confirm the target schemas and whether existing tables/data should be replaced. A restore can overwrite or conflict with existing data depending on the SQL dump contents.</div>
+  <h3>5. Create the six local schemas when setting up a clean machine</h3>
+  <pre><button class="copy" type="button">Copy</button><code>CREATE DATABASE anime_db1 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE anime_db2 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE anime_db3 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE anime_db4 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE anime_db5 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE anime_db6 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;</code></pre>
+</section>
+
+<section id="split">
+  <h2>Large image tables — split dump and restore</h2>
+  <p>The <code>arc_season_saga_images</code> tables contain large BLOB data. Splitting them into ID ranges can make export/import easier to manage.</p>
+  <h3>1. Export the table structure once per database</h3>
+  <pre><button class="copy" type="button">Copy</button><code>mysqldump -u root -p --no-data anime_db2 arc_season_saga_images \
+  --result-file="D:\Anime_Backups\Split\anime_db2_schema.sql"</code></pre>
+  <p>Repeat for <code>anime_db3</code> through <code>anime_db6</code>, changing the database and output filename.</p>
+  <h3>2. Export rows in ID ranges</h3>
+  <p>Use this template for each image database. Determine the range boundaries from the current source table; do not blindly reuse old boundary IDs because rows may have changed since the earlier split.</p>
+  <pre><button class="copy" type="button">Copy</button><code># First part
+mysqldump -u root -p --single-transaction --quick --hex-blob \
+  --no-create-info --skip-triggers anime_db2 arc_season_saga_images \
+  --where="id < FIRST_BOUNDARY_ID" \
+  --result-file="D:\Anime_Backups\Split\anime_db2_part_01.sql"
+
+# Middle part
+mysqldump -u root -p --single-transaction --quick --hex-blob \
+  --no-create-info --skip-triggers anime_db2 arc_season_saga_images \
+  --where="id >= FIRST_BOUNDARY_ID AND id < SECOND_BOUNDARY_ID" \
+  --result-file="D:\Anime_Backups\Split\anime_db2_part_02.sql"
+
+# Final part
+mysqldump -u root -p --single-transaction --quick --hex-blob \
+  --no-create-info --skip-triggers anime_db2 arc_season_saga_images \
+  --where="id >= SECOND_BOUNDARY_ID" \
+  --result-file="D:\Anime_Backups\Split\anime_db2_part_03.sql"</code></pre>
+  <h3>3. Restore schema and parts</h3>
+  <p>After creating the target database, run the schema file first, followed by every part in ascending order.</p>
+  <pre><button class="copy" type="button">Copy</button><code>mysql -u root -p
+CREATE DATABASE anime_db2;
+USE anime_db2;
+SOURCE D:/Anime_Backups/Split/anime_db2_schema.sql;
+SOURCE D:/Anime_Backups/Split/anime_db2_part_01.sql;
+SOURCE D:/Anime_Backups/Split/anime_db2_part_02.sql;
+SOURCE D:/Anime_Backups/Split/anime_db2_part_03.sql;</code></pre>
+  <div class="callout warning">Check that the ranges do not overlap and that there are no gaps. The old notes contained some boundary values that did not match between the boundary query and dump commands, so recalculate them before reusing any old split list.</div>
+</section>
+
+<section id="sync">
+  <h2>Local-to-TiDB synchronization helper</h2>
+  <p>The standalone Python helper in <code>D:\anime-db-sync</code> synchronizes the local MySQL databases to TiDB Cloud. It is separate from the Cloudflare Worker bridge used by the hosted Flask application.</p>
+  <h3>1. Install dependencies</h3>
+  <pre><button class="copy" type="button">Copy</button><code>cd D:\anime-db-sync
+pip install mysql-connector-python python-dotenv</code></pre>
+  <h3>2. Configure the <code>.env</code> file</h3>
+  <p>Keep actual credentials only in the local <code>.env</code> file. Add <code>.env</code> to <code>.gitignore</code>.</p>
+  <pre><button class="copy" type="button">Copy</button><code>LOCAL_HOST=localhost
+LOCAL_PORT=3306
+LOCAL_USER=YOUR_LOCAL_MYSQL_USER
+LOCAL_PASSWORD=YOUR_LOCAL_MYSQL_PASSWORD
+
+TIDB_HOST=YOUR_TIDB_HOST
+TIDB_PORT=4000
+TIDB_USER=YOUR_TIDB_USERNAME
+TIDB_PASSWORD=YOUR_TIDB_PASSWORD
+TIDB_SSL_CA=D:\Anime_Backups\isrgrootx1.pem</code></pre>
+  <h3>3. Synchronization design</h3>
+  <ol>
+    <li><strong>New records:</strong> compare the maximum primary-key ID in Local MySQL and TiDB. Transfer local rows with IDs greater than the TiDB maximum, retaining their original IDs.</li>
+    <li><strong>Updates and deletions:</strong> read new entries from <code>anime_db1.change_log</code>. For an update, fetch the current local row and apply it to TiDB. For a deletion, delete the matching TiDB row.</li>
+    <li><strong>Checkpoint:</strong> insert each successfully applied change-log entry into TiDB with its original ID. TiDB's maximum change-log ID is the checkpoint.</li>
+    <li><strong>Images:</strong> transfer the complete BLOB values; image change-log lookups use <code>imgid</code>, while ordinary bulk synchronization uses the table's physical primary key <code>id</code>.</li>
+  </ol>
+  <div class="callout warning"><strong>Important limitations:</strong> Maximum-ID comparison alone cannot detect missing rows in the middle of a table. Deletions are synchronized only if the application writes corresponding <code>deleted</code> entries to the local change log. Do not truncate or clear only one side's change log; that breaks the checkpoint relationship.</div>
+  <h3>4. Run the helper</h3>
+  <pre><button class="copy" type="button">Copy</button><code>python sync_script.py</code></pre>
+  <p>Run only one sync process at a time. Review the log output and verify the final table counts and change-log checkpoint after important runs.</p>
+</section>
+
+<section id="restore">
+  <h2>Restore a project from a source backup</h2>
+  <table>
+    <thead><tr><th>Project</th><th>Typical restore steps</th></tr></thead>
+    <tbody>
+      <tr><td>Django / Flask / Streamlit</td><td>Create and activate a virtual environment, install <code>requirements.txt</code>, configure environment variables, restore required data, then run migrations/start the application.</td></tr>
+      <tr><td>Angular</td><td>Run <code>npm install</code>, then <code>ng serve</code> or the project's documented start script.</td></tr>
+      <tr><td>Android</td><td>Open the project in Android Studio, configure the local SDK if needed, allow Gradle sync, then build.</td></tr>
+      <tr><td>Spring Boot</td><td>Use <code>mvnw</code> or <code>gradlew</code> to restore dependencies and build/run the project.</td></tr>
+      <tr><td>PyInstaller</td><td>Install the required Python packages and rebuild using the saved <code>.spec</code> file.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">A source backup does not automatically contain excluded dependencies, local SDK installations, environment secrets, or database contents. Restore those separately.</div>
+</section>
+
+<section id="checks">
+  <h2>TiDB connection and server checks</h2>
+  <p>Use these read-only queries to inspect the server and current connection usage.</p>
+  <pre><button class="copy" type="button">Copy</button><code>SELECT
+    VERSION() AS tidb_version,
+    @@max_connections AS max_connections,
+    @@wait_timeout AS wait_timeout,
+    @@interactive_timeout AS interactive_timeout;
+
+SHOW GLOBAL STATUS LIKE 'Threads_connected';
+SHOW GLOBAL STATUS LIKE 'Max_used_connections';</code></pre>
+  <h3>Final backup checklist</h3>
+  <ul>
+    <li>Source-code copies completed and Robocopy exit codes checked.</li>
+    <li>ZIP files exist and can be opened.</li>
+    <li>Git changes reviewed; secrets excluded; code pushed to private repositories.</li>
+    <li>Database dumps exist and have sensible file sizes.</li>
+    <li>At least one restore test has been performed.</li>
+    <li>Cloudflare secrets and PythonAnywhere environment variables match.</li>
+    <li>Sync helper runs without errors and its checkpoint is verified.</li>
+    <li>Backups are stored on a separate drive or another safe location.</li>
+  </ul>
+</section>
+</main>
+</div>
+<footer>
+  <p>Project Backup &amp; Deployment Guide · Keep this document free of passwords, access tokens, private keys, and other secrets.</p>
+</footer>
+<script>
+document.querySelectorAll("pre").forEach(function(block){
+  const button = block.querySelector(".copy");
+  const code = block.querySelector("code");
+  if (!button || !code) return;
+  button.addEventListener("click", async function(){
+    try {
+      await navigator.clipboard.writeText(code.innerText);
+      button.textContent = "Copied";
+      setTimeout(() => button.textContent = "Copy", 1300);
+    } catch (error) {
+      button.textContent = "Select text";
+      setTimeout(() => button.textContent = "Copy", 1600);
+    }
+  });
+});
+</script>
+</body>
+</html>
