@@ -470,7 +470,10 @@ footer {
   <a href="#start">Start here</a>
   <a href="#robocopy">Source backups (Robocopy)</a>
   <a href="#zip">ZIP backup scripts</a>
+  <a href="#conda-setup">Conda Setup</a>
+  <a href="#php-install-setup">Php Install Setup</a>
   <a href="#github">GitHub setup</a>
+  <a href="#github1">GitHub setup 1</a>
   <a href="#bridge">Cloudflare–TiDB bridge</a>
   <a href="#remote-dump">PythonAnywhere database export</a>
   <a href="#local-dump">Local MySQL backups</a>
@@ -655,6 +658,2149 @@ Write-Host "All configured ZIP backup jobs finished." -ForegroundColor Yellow</c
   <p class="muted">Run only the project groups you want to back up by commenting out the other sections. The ZIP includes the files copied by Robocopy, not the excluded dependency folders or Git history.</p>
 </section>
 
+<section id="conda-setup">
+    <h1>Python 3.13, Miniconda, FastAPI, Node.js and Angular Setup (Without Sudo)</h1>
+
+    <p>
+        This guide explains how to configure a Python and Angular development
+        environment on Linux without requiring root or sudo access.
+        Miniconda is used to manage Python environments, Python venv provides
+        project-level isolation, and NVM manages Node.js versions.
+    </p>
+
+    <h2>1. Install Miniconda Without Sudo</h2>
+
+    <p>
+        Miniconda is a lightweight Python distribution that includes Conda,
+        an environment and package manager. It can be installed inside the
+        user's home directory without administrator privileges.
+    </p>
+
+    <h3>1.1 Move to the Home Directory</h3>
+
+    <pre><code>cd ~</code></pre>
+
+    <h3>1.2 Download the Miniconda Installer</h3>
+
+    <pre><code>curl -O https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh</code></pre>
+
+    <h3>1.3 Install Miniconda</h3>
+
+    <pre><code>bash Miniconda3-latest-Linux-x86_64.sh -b -p $HOME/miniconda3</code></pre>
+
+    <p>
+        Explanation:
+    </p>
+    <ul>
+        <li><code>-b</code> runs the installer in batch mode without interactive prompts.</li>
+        <li><code>-p</code> specifies the installation directory.</li>
+        <li><code>$HOME/miniconda3</code> installs Miniconda inside the user's home directory.</li>
+    </ul>
+
+    <h3>1.4 Remove the Installer</h3>
+
+    <pre><code>rm Miniconda3-latest-Linux-x86_64.sh</code></pre>
+
+    <h2>2. Initialize Conda</h2>
+
+    <p>
+        After installation, load Conda into the current Bash session.
+    </p>
+
+    <pre><code>eval "$($HOME/miniconda3/bin/conda shell.bash hook)"</code></pre>
+
+    <p>
+        This command initializes Conda for the current terminal session.
+        To configure future Bash sessions, run:
+    </p>
+
+    <pre><code>conda init bash</code></pre>
+
+    <p>
+        Restart the terminal or reload the shell configuration after
+        initialization.
+    </p>
+
+    <h2>3. Configure Conda Channels</h2>
+
+    <p>
+        Conda channels are package repositories from which Conda downloads
+        and installs packages. Common channels include <code>defaults</code>
+        and <code>conda-forge</code>.
+    </p>
+
+    <p>
+        In this setup, conda-forge was selected as the primary package
+        repository to avoid mixing package sources.
+    </p>
+
+    <h3>3.1 Accept the Anaconda Terms of Service if Required</h3>
+
+    <pre><code>conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main
+conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r</code></pre>
+
+    <p>
+        These commands accept the Anaconda repository terms for the specified
+        channels. They are relevant if the corresponding Anaconda channels
+        are used and the installer or Conda requires acceptance.
+    </p>
+
+    <h3>3.2 Add conda-forge</h3>
+
+    <pre><code>conda config --add channels conda-forge</code></pre>
+
+    <h3>3.3 Remove defaults from the Channel List</h3>
+
+    <pre><code>conda config --remove channels defaults</code></pre>
+
+    <h3>3.4 Configure Strict Channel Priority</h3>
+
+    <pre><code>conda config --set channel_priority strict</code></pre>
+
+    <p>
+        Strict channel priority tells Conda to prefer packages from the
+        higher-priority channel rather than freely mixing packages from
+        different channels.
+    </p>
+
+    <h3>3.5 Clear the Default Channels Setting</h3>
+
+    <pre><code>conda config --set default_channels ''</code></pre>
+
+    <p>
+        This removes the configured default channel list. It is an additional
+        configuration choice, not a mandatory step for using conda-forge.
+        Verify that your channel configuration still resolves packages
+        correctly after changing it.
+    </p>
+
+    <h3>3.6 Reject the Anaconda Terms if Those Channels Are No Longer Used</h3>
+
+    <pre><code>conda tos reject --channel https://repo.anaconda.com/pkgs/main
+conda tos reject --channel https://repo.anaconda.com/pkgs/r</code></pre>
+
+    <p>
+        These commands reject the terms for the specified channels. They
+        should not be mixed up with accepting terms: use the action that
+        matches your actual repository usage and the current Conda version.
+    </p>
+
+    <h3>3.7 Verify the Configuration</h3>
+
+    <pre><code>conda config --show channels
+conda tos view
+cat ~/.condarc</code></pre>
+
+    <p>
+        The <code>.condarc</code> file stores user-level Conda configuration,
+        including channel settings and channel priority.
+    </p>
+
+    <h2>4. Create a Python 3.13 Environment</h2>
+
+    <p>
+        A Conda environment provides an isolated Python installation and
+        its associated packages. Different projects can use different
+        Python versions without modifying the system Python.
+    </p>
+
+    <h3>Create the Python 3.13 Environment</h3>
+
+    <pre><code>conda create -n py313 python=3.13 -c conda-forge -y</code></pre>
+
+    <p>
+        Explanation:
+    </p>
+    <ul>
+        <li><code>create</code> creates a new Conda environment.</li>
+        <li><code>-n py313</code> assigns the environment name.</li>
+        <li><code>python=3.13</code> requests Python 3.13.</li>
+        <li><code>-c conda-forge</code> selects conda-forge as the package channel.</li>
+        <li><code>-y</code> automatically confirms the installation.</li>
+    </ul>
+
+    <h3>Create a Separate Python 3.14 Environment</h3>
+
+    <p>
+        A separate environment can be created if another project requires
+        Python 3.14.
+    </p>
+
+    <pre><code>conda create -n py314 python=3.14 -c conda-forge -y
+conda activate py314</code></pre>
+
+    <p>
+        The environment name must match in both commands. Creating
+        <code>py313</code> with Python 3.14 and then activating
+        <code>py314</code> would fail unless that second environment
+        already exists.
+    </p>
+
+    <h3>List Available Conda Environments</h3>
+
+    <pre><code>conda env list</code></pre>
+
+    <h3>Activate Python 3.13</h3>
+
+    <pre><code>conda activate py313</code></pre>
+
+    <h3>List Installed Packages</h3>
+
+    <pre><code>conda list</code></pre>
+
+    <p>
+        This displays the packages installed in the currently active
+        Conda environment.
+    </p>
+
+    <h2>5. Create a Project and Python Virtual Environment</h2>
+
+    <p>
+        Conda environments isolate Python versions and packages at the
+        environment level. Python's built-in <code>venv</code> can provide
+        another level of isolation for individual projects.
+    </p>
+
+    <h3>5.1 Create the Project Directory</h3>
+
+    <pre><code>cd ~
+mkdir -p my-project
+cd my-project</code></pre>
+
+    <h3>5.2 Create the Local Virtual Environment</h3>
+
+    <pre><code>python -m venv .venv</code></pre>
+
+    <p>
+        This creates a <code>.venv</code> directory inside the project.
+        The Python executable used to create it comes from the currently
+        active environment.
+    </p>
+
+    <h3>5.3 Activate the Virtual Environment</h3>
+
+    <pre><code>source .venv/bin/activate</code></pre>
+
+    <p>
+        After activation, commands such as <code>python</code> and
+        <code>pip</code> use the executables inside the project virtual
+        environment.
+    </p>
+
+    <h2>6. Install FastAPI</h2>
+
+    <p>
+        FastAPI is a Python web framework used to create APIs. It supports
+        request validation, automatic API documentation and asynchronous
+        request handling.
+    </p>
+
+    <h3>6.1 Upgrade pip</h3>
+
+    <pre><code>pip install --upgrade pip</code></pre>
+
+    <p>
+        pip is Python's package installer. Upgrading it helps ensure that
+        package installation uses a recent pip version.
+    </p>
+
+    <h3>6.2 Install FastAPI with Standard Extras</h3>
+
+    <pre><code>pip install "fastapi[standard]"</code></pre>
+
+    <p>
+        The <code>standard</code> extras install FastAPI along with commonly
+        used supporting packages, including the standard server and
+        development tooling.
+    </p>
+
+    <h3>6.3 Deactivate the Virtual Environment</h3>
+
+    <pre><code>deactivate</code></pre>
+
+    <p>
+        This exits the local Python <code>.venv</code> environment and
+        returns to the previously active Python environment.
+    </p>
+
+    <h3>6.4 Deactivate Conda</h3>
+
+    <pre><code>conda deactivate</code></pre>
+
+    <p>
+        This exits the active Conda environment. If the base environment
+        is active afterward, another <code>conda deactivate</code> may
+        be needed to leave it.
+    </p>
+
+    <h3>6.5 Disable Automatic Base Environment Activation</h3>
+
+    <pre><code>conda config --set auto_activate_base false</code></pre>
+
+    <p>
+        This prevents Conda from automatically activating its base
+        environment whenever a new terminal session starts.
+    </p>
+
+    <h2>7. Understand Conda Environment and Python venv</h2>
+
+    <table>
+        <thead>
+            <tr><th>Feature</th><th>Conda Environment</th><th>Python venv</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Purpose</td><td>Isolates Python versions and packages.</td><td>Isolates project-level Python packages.</td></tr>
+            <tr><td>Python version</td><td>Can install and manage different Python versions.</td><td>Uses the Python executable available when the environment is created.</td></tr>
+            <tr><td>Package manager</td><td>Conda</td><td>Usually pip</td></tr>
+            <tr><td>Activation</td><td><code>conda activate py313</code></td><td><code>source .venv/bin/activate</code></td></tr>
+            <tr><td>Deactivation</td><td><code>conda deactivate</code></td><td><code>deactivate</code></td></tr>
+            <tr><td>Project location</td><td>Usually stored under the Conda environment directory.</td><td>Usually stored inside the project directory.</td></tr>
+        </tbody>
+    </table>
+
+    <p>
+        <strong>Practical distinction:</strong> A project does not necessarily
+        need both Conda and venv. A Conda environment alone can isolate the
+        project's Python packages. Using both adds another environment layer,
+        so activate and deactivate them carefully.
+    </p>
+
+    <h2>8. Install Node.js and Angular CLI Using NVM</h2>
+
+    <p>
+        Node.js is a JavaScript runtime used by Angular's development tools.
+        NPM is the package manager bundled with Node.js. NVM allows users
+        to install and switch Node.js versions without sudo.
+    </p>
+
+    <h3>8.1 Download and Install NVM</h3>
+
+    <pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash</code></pre>
+
+    <p>
+        This downloads and executes the NVM installation script. For
+        production or controlled environments, verify the installer source
+        and use an approved NVM release.
+    </p>
+
+    <h3>8.2 Load NVM into the Current Shell</h3>
+
+    <pre><code>export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] &amp;&amp; \. "$NVM_DIR/nvm.sh"</code></pre>
+
+    <p>
+        This loads NVM into the current Bash session without restarting
+        the terminal.
+    </p>
+
+    <h3>8.3 Install the Latest Active LTS Node.js Version</h3>
+
+    <pre><code>nvm install --lts
+nvm use --lts</code></pre>
+
+    <p>
+        LTS means Long-Term Support. It identifies a Node.js release line
+        intended for longer-term maintenance and stability.
+    </p>
+
+    <h3>8.4 Install Angular CLI Globally</h3>
+
+    <pre><code>npm install -g @angular/cli</code></pre>
+
+    <p>
+        Angular CLI provides commands for creating, generating, building
+        and running Angular projects.
+    </p>
+
+    <h2>9. Alternative: Install Node.js Using Conda</h2>
+
+    <p>
+        Node.js can also be installed through conda-forge instead of NVM.
+        This is useful when you want Node.js to be managed by a Conda
+        environment.
+    </p>
+
+    <pre><code>conda install --override-channels -c conda-forge nodejs -y</code></pre>
+
+    <h3>Verify Node.js and NPM</h3>
+
+    <pre><code>node -v
+npm -v</code></pre>
+
+    <h3>9.1 Create a Dedicated NPM Global Package Directory</h3>
+
+    <p>
+        Without sudo, installing global NPM packages into a system-owned
+        directory may fail due to permission restrictions. A user-owned
+        directory can be configured instead.
+    </p>
+
+    <pre><code>mkdir -p "$HOME/.npm-global"</code></pre>
+
+    <h3>9.2 Change the NPM Global Installation Prefix</h3>
+
+    <pre><code>npm config set prefix "$HOME/.npm-global"</code></pre>
+
+    <h3>9.3 Add the NPM Global Directory to PATH</h3>
+
+    <pre><code>export PATH="$HOME/.npm-global/bin:$PATH"</code></pre>
+
+    <p>
+        To make the PATH change persistent, add it to <code>.bashrc</code>.
+    </p>
+
+    <pre><code>grep -qxF 'export PATH="$HOME/.npm-global/bin:$PATH"' ~/.bashrc || \
+echo 'export PATH="$HOME/.npm-global/bin:$PATH"' &gt;&gt; ~/.bashrc</code></pre>
+
+    <h3>9.4 Install Angular CLI</h3>
+
+    <pre><code>npm install -g @angular/cli
+ng version</code></pre>
+
+    <p>
+        This installs the Angular CLI in the user's global NPM package
+        directory instead of a system-wide directory.
+    </p>
+
+    <h2>10. Create a Separate Node.js Environment</h2>
+
+    <p>
+        If Node.js was initially installed inside the Python environment,
+        it can be moved into a separate Conda environment to keep the
+        development tools independent.
+    </p>
+
+    <pre><code>conda create -n node-env --override-channels -c conda-forge nodejs -y
+conda activate node-env</code></pre>
+
+    <p>
+        Verify the Node.js installation:
+    </p>
+
+    <pre><code>node -v
+npm -v</code></pre>
+
+    <p>
+        A separate environment makes it easier to manage Node.js independently
+        from Python. However, global NPM packages such as Angular CLI are
+        also affected by the NPM prefix and PATH configuration.
+    </p>
+
+    <h2>11. Verify the Complete Development Environment</h2>
+
+    <pre><code>echo "=== VERIFICATION ==="
+
+python --version
+pip show fastapi | grep -E "Name|Version"
+
+node -v
+npm -v
+
+ng version</code></pre>
+
+    <p>
+        This checks the Python version, FastAPI installation, Node.js,
+        NPM and Angular CLI.
+    </p>
+
+    <h2>12. Delete a Conda Environment</h2>
+
+    <p>
+        If an environment is no longer needed, deactivate it and remove
+        it using Conda.
+    </p>
+
+    <h3>12.1 Deactivate the Current Environment</h3>
+
+    <pre><code>conda deactivate</code></pre>
+
+    <h3>12.2 Remove the Environment</h3>
+
+    <pre><code>conda env remove -n py313 -y</code></pre>
+
+    <h3>12.3 Verify the Remaining Environments</h3>
+
+    <pre><code>conda info --envs</code></pre>
+
+    <p>
+        This permanently removes the selected Conda environment and its
+        installed packages. It does not remove the project directory or
+        its separately created <code>.venv</code>.
+    </p>
+
+    <h2>13. Create a Combined Python and Node.js Environment</h2>
+
+    <p>
+        If both Python and Node.js are required for the same development
+        workflow, they can be installed into one Conda environment.
+    </p>
+
+    <pre><code>conda create -n fastapi-angular \
+--override-channels -c conda-forge \
+python=3.13 nodejs -y</code></pre>
+
+    <p>
+        Activate the environment:
+    </p>
+
+    <pre><code>conda activate fastapi-angular</code></pre>
+
+    <p>Verify the installed versions:</p>
+
+    <pre><code>python --version
+node -v
+npm -v</code></pre>
+
+    <p>
+        Alternatively, create a Python-only environment:
+    </p>
+
+    <pre><code>conda create -n py313-env \
+--override-channels -c conda-forge python=3.13 -y</code></pre>
+
+    <p>
+        These are alternative environment setups. You do not need to create
+        all of them for one project.
+    </p>
+
+    <h2>14. Create a New Angular Project</h2>
+
+    <p>
+        Once Node.js, NPM and Angular CLI are installed, create the Angular
+        application using the Angular CLI.
+    </p>
+
+    <h3>14.1 Create the Frontend Directly in the Current Directory</h3>
+
+    <pre><code>ng new Frontend --directory . --routing --style css</code></pre>
+
+    <p>
+        Explanation:
+    </p>
+    <ul>
+        <li><code>ng new Frontend</code> creates a new Angular workspace named Frontend.</li>
+        <li><code>--directory .</code> tells Angular to generate the workspace files in the current directory.</li>
+        <li><code>--routing</code> enables Angular routing.</li>
+        <li><code>--style css</code> initially configures CSS as the stylesheet format.</li>
+    </ul>
+
+    <p>
+        Run this command from the directory where you want the Angular
+        workspace files to be generated. The <code>Frontend</code> argument
+        is the project name, while <code>--directory .</code> controls
+        the output location.
+    </p>
+
+    <h3>14.2 Alternative: Create a Named Project Folder</h3>
+
+    <pre><code>ng new app --routing --style css
+cd app
+ng serve</code></pre>
+
+    <p>
+        This creates a new folder named <code>app</code> and generates the
+        Angular workspace inside it.
+    </p>
+
+    <h2>15. Angular CLI Setup Prompts</h2>
+
+    <p>
+        During Angular project creation, the CLI may ask several questions
+        about development preferences.
+    </p>
+
+    <h3>15.1 Terminal Autocompletion</h3>
+
+    <p>
+        Example prompt:
+    </p>
+
+    <pre><code>Would you like to enable autocompletion?
+This will set up your terminal so pressing TAB while typing Angular CLI
+commands will show possible options and autocomplete arguments.</code></pre>
+
+    <p>
+        Selecting Yes adds the Angular completion script to the user's
+        shell configuration.
+    </p>
+
+    <p>Example command added to <code>.bashrc</code>:</p>
+
+    <pre><code>source &lt;(ng completion script)</code></pre>
+
+    <p>
+        To activate it immediately without restarting the terminal:
+    </p>
+
+    <pre><code>source &lt;(ng completion script)</code></pre>
+
+    <h3>15.2 Angular Usage Analytics</h3>
+
+    <p>
+        Angular may ask whether pseudonymous usage data can be shared
+        with the Angular Team.
+    </p>
+
+    <p>
+        In this setup, No was selected. The analytics setting was disabled.
+    </p>
+
+    <p>Verify the status:</p>
+
+    <pre><code>ng analytics info</code></pre>
+
+    <h3>15.3 Server-Side Rendering and Static Site Generation</h3>
+
+    <p>
+        Angular may ask whether to enable SSR and SSG/prerendering.
+    </p>
+
+    <p>
+        In this setup, No was selected because the initial application
+        was being developed as a client-side Angular application.
+    </p>
+
+    <ul>
+        <li><strong>SSR:</strong> Server-Side Rendering generates HTML on the server.</li>
+        <li><strong>SSG:</strong> Static Site Generation generates HTML pages during the build process.</li>
+        <li><strong>CSR:</strong> Client-Side Rendering primarily renders the application in the browser.</li>
+    </ul>
+
+    <h3>15.4 AI Tool Integration</h3>
+
+    <p>
+        Recent Angular CLI versions may ask which AI tools should be
+        integrated with the project. In this setup, None was selected.
+    </p>
+
+    <h2>16. Start the Angular Development Server</h2>
+
+    <p>
+        From the Angular project directory, run:
+    </p>
+
+    <pre><code>ng serve</code></pre>
+
+    <p>
+        The Angular development server compiles the application and serves
+        it locally. The default local address is commonly:
+    </p>
+
+    <pre><code>http://localhost:4200</code></pre>
+
+    <p>
+        To stop the development server, press Ctrl+C in the terminal.
+    </p>
+
+    <h2>17. Change Angular's Default CSS to SCSS</h2>
+
+    <p>
+        Angular supports multiple stylesheet formats. SCSS provides
+        features such as variables, nesting, mixins and reusable styles.
+    </p>
+
+    <h3>17.1 Configure Future Components to Use SCSS</h3>
+
+    <pre><code>ng config schematics.@schematics/angular:component.style scss</code></pre>
+
+    <p>
+        This configures Angular CLI to generate SCSS files for newly
+        generated components.
+    </p>
+
+    <h3>17.2 Rename Existing CSS Files</h3>
+
+    <p>
+        Existing stylesheet files need to be renamed from CSS to SCSS.
+        For example:
+    </p>
+
+    <pre><code>src/styles.css
+app.component.css</code></pre>
+
+    <p>Rename them to:</p>
+
+    <pre><code>src/styles.scss
+app.component.scss</code></pre>
+
+    <p>
+        The actual file paths depend on the Angular project structure.
+        Rename every stylesheet that is referenced by the application.
+    </p>
+
+    <h3>17.3 Update Component Decorators</h3>
+
+    <p>
+        Update the stylesheet path inside the component decorator.
+    </p>
+
+    <pre><code>@Component({
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrl: './app.component.scss'
+})</code></pre>
+
+    <p>
+        Change <code>styleUrl</code> or <code>styleUrls</code> from the
+        old CSS extension to the new SCSS extension.
+    </p>
+
+    <h3>17.4 Update angular.json</h3>
+
+    <p>
+        Open <code>angular.json</code> and replace references to:
+    </p>
+
+    <pre><code>src/styles.css</code></pre>
+
+    <p>With:</p>
+
+    <pre><code>src/styles.scss</code></pre>
+
+    <p>
+        Check the stylesheet references under the build and test options,
+        if present in the workspace.
+    </p>
+
+    <h2>18. Generate an Angular Component</h2>
+
+    <p>
+        Angular CLI can generate components with the required TypeScript,
+        HTML and SCSS files.
+    </p>
+
+    <pre><code>ng generate component components/register --flat --style=scss</code></pre>
+
+    <p>
+        The shorter equivalent is:
+    </p>
+
+    <pre><code>ng g c components/register --flat --style=scss</code></pre>
+
+    <p>Explanation:</p>
+
+    <ul>
+        <li><code>ng generate component</code> creates an Angular component.</li>
+        <li><code>components/register</code> specifies the component location and name.</li>
+        <li><code>--flat</code> prevents Angular from creating an additional folder for the component.</li>
+        <li><code>--style=scss</code> generates an SCSS stylesheet.</li>
+    </ul>
+
+    <h2>19. Useful Conda Commands Reference</h2>
+
+    <table>
+        <thead>
+            <tr><th>Command</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>conda --version</code></td><td>Displays the Conda version.</td></tr>
+            <tr><td><code>conda info</code></td><td>Displays Conda installation and environment information.</td></tr>
+            <tr><td><code>conda env list</code></td><td>Lists available environments.</td></tr>
+            <tr><td><code>conda create -n name python=3.13</code></td><td>Creates a Python environment.</td></tr>
+            <tr><td><code>conda activate name</code></td><td>Activates an environment.</td></tr>
+            <tr><td><code>conda deactivate</code></td><td>Deactivates the current environment.</td></tr>
+            <tr><td><code>conda list</code></td><td>Lists installed packages in the active environment.</td></tr>
+            <tr><td><code>conda env remove -n name</code></td><td>Removes an environment.</td></tr>
+            <tr><td><code>conda config --show</code></td><td>Displays Conda configuration.</td></tr>
+        </tbody>
+    </table>
+
+    <h2>20. Useful Node.js and Angular Commands Reference</h2>
+
+    <table>
+        <thead>
+            <tr><th>Command</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>node -v</code></td><td>Displays the Node.js version.</td></tr>
+            <tr><td><code>npm -v</code></td><td>Displays the NPM version.</td></tr>
+            <tr><td><code>nvm list</code></td><td>Lists installed Node.js versions managed by NVM.</td></tr>
+            <tr><td><code>nvm install --lts</code></td><td>Installs the latest active LTS release.</td></tr>
+            <tr><td><code>nvm use --lts</code></td><td>Switches to the active LTS release.</td></tr>
+            <tr><td><code>npm install -g @angular/cli</code></td><td>Installs Angular CLI globally for the configured NPM prefix.</td></tr>
+            <tr><td><code>ng version</code></td><td>Displays Angular CLI and Angular package versions.</td></tr>
+            <tr><td><code>ng new app</code></td><td>Creates a new Angular workspace.</td></tr>
+            <tr><td><code>ng serve</code></td><td>Starts the Angular development server.</td></tr>
+            <tr><td><code>ng generate component name</code></td><td>Generates a component.</td></tr>
+            <tr><td><code>ng build</code></td><td>Builds the Angular application.</td></tr>
+        </tbody>
+    </table>
+
+    <h2>21. Recommended Installation Flow</h2>
+
+    <ol>
+        <li>Install Miniconda in the user's home directory.</li>
+        <li>Initialize Conda and configure the required package channels.</li>
+        <li>Create a Python 3.13 environment.</li>
+        <li>Activate the Python environment.</li>
+        <li>Create the project directory.</li>
+        <li>Create and activate a project-level venv if required.</li>
+        <li>Upgrade pip and install FastAPI.</li>
+        <li>Install Node.js using either NVM or Conda.</li>
+        <li>Configure the NPM global package directory if required.</li>
+        <li>Install Angular CLI.</li>
+        <li>Verify Python, FastAPI, Node.js, NPM and Angular CLI.</li>
+        <li>Create the Angular workspace.</li>
+        <li>Configure SCSS if required.</li>
+        <li>Generate components and start the development server.</li>
+    </ol>
+</section>
+
+<section id="php-install-setup">
+    <h1>PHP 8.3.36 Upgrade — Linux Server Installation and Apache Integration</h1>
+
+    <p>
+        This guide documents the process of compiling and installing PHP 8.3.36
+        from source on Linux servers, configuring OpenSSL, setting up PHP-FPM,
+        switching Apache from PHP-FPM to Apache Handler, and troubleshooting
+        network and repository issues.
+    </p>
+
+    <h2>1. Check the Operating System Version</h2>
+
+    <p>
+        Before installing PHP, check the operating system version. This helps
+        identify the compatible packages, repositories, libraries and build tools.
+    </p>
+
+    <pre><code>cat /etc/os-release</code></pre>
+
+    <p><strong>Servers used in this installation:</strong></p>
+
+    <table>
+        <thead>
+            <tr><th>Server</th><th>Operating System</th><th>Version</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>ICP Web and App</td><td>Red Hat Enterprise Linux Server</td><td>7.7 (Maipo)</td></tr>
+            <tr><td>PPIM</td><td>Oracle Linux Server</td><td>8.9</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Red Hat Enterprise Linux 7.7</h3>
+    <pre><code>NAME="Red Hat Enterprise Linux Server"
+VERSION="7.7 (Maipo)"
+ID="rhel"
+VERSION_ID="7.7"
+PRETTY_NAME="Red Hat Enterprise Linux Server 7.7 (Maipo)"</code></pre>
+
+    <h3>Oracle Linux 8.9</h3>
+    <pre><code>NAME="Oracle Linux Server"
+VERSION="8.9"
+ID="ol"
+VERSION_ID="8.9"
+PRETTY_NAME="Oracle Linux Server 8.9"</code></pre>
+
+    <h2>2. Back Up the Existing PHP Apache Module</h2>
+
+    <p>
+        If an existing <code>libphp.so</code> file is present, take a backup
+        before installing or replacing the Apache PHP module.
+    </p>
+
+    <pre><code>cp /web/AxMwWeb/modules/libphp.so /web/AxMwWeb/modules/libphp.so.backup</code></pre>
+
+    <p>
+        This preserves the existing module so it can be restored if the new
+        module causes compatibility problems.
+    </p>
+
+    <h2>3. Download PHP Source Files</h2>
+
+    <p>
+        Download the PHP source archive and its signature file. The signature
+        can be used to verify the authenticity of the downloaded source.
+    </p>
+
+    <pre><code>wget https://www.php.net/distributions/php-8.3.36.tar.gz
+wget https://www.php.net/distributions/php-8.3.36.tar.gz.asc</code></pre>
+
+    <h3>Verify the SHA-256 Hash</h3>
+
+    <pre><code>sha256sum php-8.3.36.tar.gz</code></pre>
+
+    <p>
+        This command calculates the SHA-256 checksum of the downloaded file.
+        Compare the result against a checksum obtained from a trusted official
+        source. Running the command alone only calculates the hash; it does
+        not prove that the archive is authentic.
+    </p>
+
+    <p>
+        The <code>.asc</code> file is a detached signature. It can be verified
+        using the PHP release signing key and GPG.
+    </p>
+
+    <h2>4. Create the PHP Source Directory</h2>
+
+    <pre><code>mkdir -p /usr/local/src/php-upgrade
+cd /usr/local/src/php-upgrade</code></pre>
+
+    <p>
+        The <code>-p</code> option creates the parent directories if they do
+        not already exist.
+    </p>
+
+    <h3>Extract the PHP Archive</h3>
+
+    <pre><code>tar -xvzf php-8.3.36.tar.gz</code></pre>
+
+    <p>
+        This extracts the PHP source code into:
+    </p>
+
+    <pre><code>/usr/local/src/php-upgrade/php-8.3.36</code></pre>
+
+    <h2>5. Check Build Tools and Dependencies</h2>
+
+    <p>
+        PHP is compiled from source, so the server needs a compatible compiler,
+        build utilities and development libraries.
+    </p>
+
+    <pre><code>gcc --version
+make --version
+autoconf --version</code></pre>
+
+    <p>
+        These commands display the installed versions of the compiler and
+        build tools. They do not by themselves guarantee compatibility;
+        the configure and compilation steps provide further checks.
+    </p>
+
+    <h2>6. Configure PHP 8.3.36</h2>
+
+    <p>
+        The <code>./configure</code> script checks the system environment,
+        libraries and build options. It prepares the Makefile required to
+        compile PHP.
+    </p>
+
+    <h3>6.1 Web Server Configuration — Existing OpenSSL</h3>
+
+    <p>
+        On the web server, the existing OpenSSL installation was retained
+        instead of specifying a separate custom OpenSSL installation path.
+    </p>
+
+    <pre><code>./configure \
+--prefix=/usr/local/php8336 \
+--with-config-file-path=/usr/local/php8336/lib \
+--with-config-file-scan-dir=/usr/local/php8336/etc/conf.d \
+--enable-cli \
+--enable-mbstring \
+--enable-sockets \
+--enable-gd \
+--with-jpeg \
+--with-curl \
+--with-openssl \
+--with-zlib \
+--with-iconv \
+--with-pgsql=/usr \
+--with-pdo-pgsql=/usr \
+--with-pdo-sqlite \
+--with-sqlite3 \
+--with-apxs2=/web/AxMwWeb/bin/apxs \
+--enable-zts \
+--enable-fpm</code></pre>
+
+    <h3>6.2 App Server Configuration — Custom OpenSSL</h3>
+
+    <p>
+        On the app server, a newer OpenSSL version was installed separately
+        under <code>/usr/local/openssl35</code>. PHP was configured to use
+        that specific OpenSSL installation.
+    </p>
+
+    <pre><code>./configure \
+--prefix=/usr/local/php8336 \
+--with-config-file-path=/usr/local/php8336/lib \
+--with-config-file-scan-dir=/usr/local/php8336/etc/conf.d \
+--enable-cli \
+--enable-mbstring \
+--enable-sockets \
+--enable-gd \
+--with-jpeg \
+--with-curl \
+--with-openssl=/usr/local/openssl35 \
+--with-zlib \
+--with-iconv \
+--with-pgsql=/usr \
+--with-pdo-pgsql=/usr \
+--with-pdo-sqlite \
+--with-sqlite3 \
+--with-apxs2=/web/AxMwWeb/bin/apxs \
+--enable-zts \
+--enable-fpm</code></pre>
+
+    <h3>Understanding the Important Configure Options</h3>
+
+    <table>
+        <thead>
+            <tr><th>Option</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>--prefix</code></td><td>Installation directory for the new PHP version.</td></tr>
+            <tr><td><code>--with-config-file-path</code></td><td>Directory where the main php.ini file is loaded from.</td></tr>
+            <tr><td><code>--with-config-file-scan-dir</code></td><td>Directory scanned for additional INI configuration files.</td></tr>
+            <tr><td><code>--enable-cli</code></td><td>Builds the PHP command-line interface.</td></tr>
+            <tr><td><code>--enable-mbstring</code></td><td>Enables multibyte string support.</td></tr>
+            <tr><td><code>--enable-sockets</code></td><td>Enables socket communication support.</td></tr>
+            <tr><td><code>--enable-gd</code></td><td>Enables the GD image-processing extension.</td></tr>
+            <tr><td><code>--with-curl</code></td><td>Enables cURL support for HTTP and other network operations.</td></tr>
+            <tr><td><code>--with-openssl</code></td><td>Enables OpenSSL support.</td></tr>
+            <tr><td><code>--with-openssl=/usr/local/openssl35</code></td><td>Uses the specified custom OpenSSL installation.</td></tr>
+            <tr><td><code>--with-pgsql</code></td><td>Enables PostgreSQL support.</td></tr>
+            <tr><td><code>--with-pdo-pgsql</code></td><td>Enables PostgreSQL support through PDO.</td></tr>
+            <tr><td><code>--with-pdo-sqlite</code></td><td>Enables SQLite support through PDO.</td></tr>
+            <tr><td><code>--with-sqlite3</code></td><td>Enables the SQLite3 extension.</td></tr>
+            <tr><td><code>--with-apxs2</code></td><td>Builds the PHP Apache module using the specified Apache APXS utility.</td></tr>
+            <tr><td><code>--enable-zts</code></td><td>Builds PHP with Zend Thread Safety support.</td></tr>
+            <tr><td><code>--enable-fpm</code></td><td>Builds PHP-FPM, a FastCGI Process Manager.</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Understanding APXS and PHP-FPM</h3>
+
+    <p>
+        <strong>APXS:</strong> The Apache Extension Tool is used to build and
+        install Apache modules. By specifying the APXS path, PHP can generate
+        the Apache module, such as <code>libphp.so</code>.
+    </p>
+
+    <pre><code>--with-apxs2=/web/AxMwWeb/bin/apxs</code></pre>
+
+    <p>
+        <strong>PHP-FPM:</strong> PHP-FPM is a separate FastCGI process manager.
+        It can run independently of Apache and receive PHP requests through
+        a configured FastCGI connection. A common configuration uses port
+        9000, although the actual listening address is controlled by
+        <code>www.conf</code>.
+    </p>
+
+    <pre><code>--enable-fpm</code></pre>
+
+    <p>
+        These are two different ways of integrating PHP with a web server.
+        Building both does not automatically mean that Apache will use both
+        at the same time.
+    </p>
+
+    <h3>Verify Configure Completion</h3>
+
+    <pre><code>echo $?</code></pre>
+
+    <p>
+        An exit code of <code>0</code> means the previous command completed
+        successfully. A non-zero exit code indicates a failure.
+    </p>
+
+    <h2>7. Compile PHP</h2>
+
+    <p>
+        After successful configuration, compile PHP using the Makefile
+        generated by the configure script.
+    </p>
+
+    <pre><code>make -j1</code></pre>
+
+    <p>Alternatively, use all available processor cores:</p>
+
+    <pre><code>make -j$(nproc)</code></pre>
+
+    <p>
+        <code>nproc</code> returns the number of available processing units.
+        The <code>-j</code> option tells Make how many jobs can run in parallel.
+    </p>
+
+    <table>
+        <thead>
+            <tr><th>Command</th><th>Behaviour</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>make -j1</code></td><td>Runs one build job at a time. Usually uses less memory.</td></tr>
+            <tr><td><code>make -j$(nproc)</code></td><td>Runs multiple jobs in parallel. Can finish faster but requires more memory.</td></tr>
+        </tbody>
+    </table>
+
+    <p>
+        The build duration depends on the CPU, available RAM, disk performance
+        and number of enabled PHP extensions.
+    </p>
+
+    <h2>8. Test the PHP Build</h2>
+
+    <pre><code>make test</code></pre>
+
+    <p>
+        Runs PHP's test suite against the compiled build. It helps identify
+        functional problems before installation. Some tests may fail because
+        of environment-specific conditions, so review the test output rather
+        than assuming every failure has the same cause.
+    </p>
+
+    <h2>9. Install PHP</h2>
+
+    <pre><code>make install</code></pre>
+
+    <p>
+        Installs the compiled PHP binaries, extensions and supporting files
+        under the configured prefix:
+    </p>
+
+    <pre><code>/usr/local/php8336</code></pre>
+
+    <h2>10. Install Required Development Packages</h2>
+
+    <p>
+        During configuration, PHP may report that development libraries are
+        missing. These packages provide the header files and libraries
+        required to compile the corresponding extensions.
+    </p>
+
+    <h3>RHEL 7.7 — Using YUM</h3>
+
+    <pre><code>yum install libjpeg-turbo-devel
+yum install libpng-devel freetype-devel
+yum install postgresql-devel</code></pre>
+
+    <h3>Oracle Linux 8.9 — Using DNF</h3>
+
+    <pre><code>dnf install -y libpng-devel
+dnf install -y libjpeg-turbo-devel
+dnf install -y sqlite-devel</code></pre>
+
+    <p>
+        Install the required development packages before running
+        <code>./configure</code>. If dependencies are installed afterward,
+        rerun configuration and rebuild PHP.
+    </p>
+
+    <h2>11. OpenSSL Compatibility Modification on the Web Server</h2>
+
+    <p>
+        The web server was using an older OpenSSL version. During PHP 8.3.36
+        compilation, a compatibility issue occurred in the PHP OpenSSL source.
+        A source-level compatibility modification was applied.
+    </p>
+
+    <p><strong>PHP source directory:</strong></p>
+
+    <pre><code>/usr/local/src/php-upgrade/php-8.3.36</code></pre>
+
+    <h3>Back Up the Source File</h3>
+
+    <pre><code>cp ext/openssl/xp_ssl.c ext/openssl/xp_ssl.c.bak</code></pre>
+
+    <h3>Insert the Compatibility Code</h3>
+
+    <pre><code>sed -i '/#include &lt;openssl\/dh.h&gt;/a\
+\
+/* Compatibility with OpenSSL 1.0.2 */\
+#if PHP_OPENSSL_API_VERSION &lt; 0x10100\
+static const unsigned char *ASN1_STRING_get0_data(const ASN1_STRING *asn1)\
+{\
+    return M_ASN1_STRING_data(asn1);\
+}\
+#endif\
+' ext/openssl/xp_ssl.c</code></pre>
+
+    <p>
+        This inserts a compatibility implementation for
+        <code>ASN1_STRING_get0_data()</code> when compiling against an older
+        OpenSSL API.
+    </p>
+
+    <p>
+        <strong>Important:</strong> This is a source-code workaround, not a
+        general OpenSSL upgrade. It should be retained only if the exact
+        PHP/OpenSSL combination has been tested. Check the upstream PHP
+        compatibility patches before relying on a locally modified source file.
+        Keep the backup so the change can be reversed.
+    </p>
+
+    <h2>12. Upgrade OpenSSL on the App Server</h2>
+
+    <p>
+        The app server originally used OpenSSL 1.0.2k-fips. A separate newer
+        OpenSSL installation was created so PHP could be compiled against it
+        without immediately replacing the system OpenSSL installation.
+    </p>
+
+    <h3>Check the Existing OpenSSL Version</h3>
+
+    <pre><code>openssl version -a</code></pre>
+
+    <p>Existing version:</p>
+
+    <pre><code>OpenSSL 1.0.2k-fips  26 Jan 2017</code></pre>
+
+    <h3>Create the OpenSSL Source Directory</h3>
+
+    <pre><code>mkdir -p /usr/local/src/openssl-upgrade
+cd /usr/local/src/openssl-upgrade</code></pre>
+
+    <h3>Download OpenSSL 3.5.9</h3>
+
+    <pre><code>wget https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz</code></pre>
+
+    <p>
+        The source archive can also be downloaded on another machine and
+        transferred to the server.
+    </p>
+
+    <h3>Extract the Archive</h3>
+
+    <pre><code>tar -xzf openssl-3.5.9.tar.gz
+cd openssl-3.5.9</code></pre>
+
+    <h3>Resolve Missing Perl Modules</h3>
+
+    <p>
+        During configuration, the following error occurred:
+    </p>
+
+    <pre><code>Can't locate IPC/Cmd.pm in @INC
+Can't locate Time/Piece.pm in @INC</code></pre>
+
+    <p>
+        OpenSSL's build process uses Perl modules. The missing modules were
+        installed using:
+    </p>
+
+    <pre><code>yum install perl-IPC-Cmd -y
+yum install perl-Time-Piece -y</code></pre>
+
+    <h3>Configure OpenSSL</h3>
+
+    <pre><code>./Configure linux-x86_64 \
+--prefix=/usr/local/openssl35 \
+--openssldir=/usr/local/openssl35/ssl \
+--libdir=lib \
+shared \
+zlib</code></pre>
+
+    <p>
+        <code>--prefix</code> specifies the custom installation directory.
+        <code>--openssldir</code> specifies the OpenSSL configuration and
+        certificate directory. <code>shared</code> builds shared libraries,
+        and <code>zlib</code> enables compression support.
+    </p>
+
+    <h3>Compile, Test and Install</h3>
+
+    <pre><code>make -j1
+make test
+make install</code></pre>
+
+    <h3>Verify the Installed OpenSSL Binary</h3>
+
+    <pre><code>ldd /usr/local/openssl35/bin/openssl</code></pre>
+
+    <p>
+        This displays the shared libraries required by the OpenSSL executable.
+        It helps identify missing or unexpected library dependencies.
+    </p>
+
+    <h2>13. Configure PHP to Use the Custom OpenSSL</h2>
+
+    <p>
+        After installing OpenSSL under <code>/usr/local/openssl35</code>,
+        PHP must be configured to find its headers, libraries and pkg-config
+        metadata.
+    </p>
+
+    <pre><code>export PKG_CONFIG_PATH=/usr/local/openssl35/lib/pkgconfig
+export CPPFLAGS="-I/usr/local/openssl35/include"
+export LDFLAGS="-L/usr/local/openssl35/lib -Wl,-rpath,/usr/local/openssl35/lib"
+export LD_LIBRARY_PATH=/usr/local/openssl35/lib:$LD_LIBRARY_PATH</code></pre>
+
+    <h3>What Each Environment Variable Does</h3>
+
+    <table>
+        <thead>
+            <tr><th>Variable</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>PKG_CONFIG_PATH</code></td><td>Helps pkg-config locate OpenSSL's .pc metadata files.</td></tr>
+            <tr><td><code>CPPFLAGS</code></td><td>Provides the compiler with the custom OpenSSL header directory.</td></tr>
+            <tr><td><code>LDFLAGS</code></td><td>Provides the linker with the custom library directory and runtime search path.</td></tr>
+            <tr><td><code>LD_LIBRARY_PATH</code></td><td>Temporarily influences where the dynamic loader searches for shared libraries.</td></tr>
+        </tbody>
+    </table>
+
+    <p>
+        Now configure PHP with:
+    </p>
+
+    <pre><code>--with-openssl=/usr/local/openssl35</code></pre>
+
+    <h3>Temporarily Test the Custom OpenSSL Version</h3>
+
+    <pre><code>LD_LIBRARY_PATH=/usr/local/openssl35/lib \
+/usr/local/openssl35/bin/openssl version -a</code></pre>
+
+    <p>
+        This sets the library path only for this command. It does not
+        permanently change the system's OpenSSL environment.
+    </p>
+
+    <h3>Unset the Custom Environment Variables</h3>
+
+    <pre><code>unset PKG_CONFIG_PATH
+unset CPPFLAGS
+unset LDFLAGS
+unset LD_LIBRARY_PATH</code></pre>
+
+    <p>
+        This removes the variables from the current shell. It is useful when
+        returning to the normal system library environment.
+    </p>
+
+    <p>
+        <strong>Important:</strong> Do not globally replace the system
+        OpenSSL libraries on an older production server without checking
+        dependencies. The system's SSH, package manager and other applications
+        may depend on the original libraries. A separate installation is
+        safer, but the PHP binary and extensions must still resolve the
+        intended shared libraries at runtime.
+    </p>
+
+    <h2>14. Clean and Reconfigure PHP After Build Errors</h2>
+
+    <p>
+        If configuration options or dependencies change after a failed build,
+        clean the previous build files before configuring again.
+    </p>
+
+    <pre><code>make distclean</code></pre>
+
+    <p>
+        This removes generated build files and configuration results. It does
+        not remove the original PHP source code.
+    </p>
+
+    <h3>Oracle Linux 8.9 — Position-Independent Executable Build Attempt</h3>
+
+    <p>
+        During compilation, a build issue was encountered. The following
+        compiler and linker flags were then supplied during configuration:
+    </p>
+
+    <pre><code>CFLAGS="-fPIE" LDFLAGS="-pie" ./configure \
+--prefix=/usr/local/php8336 \
+--with-config-file-path=/usr/local/php8336/lib \
+--with-config-file-scan-dir=/usr/local/php8336/etc/conf.d \
+--enable-cli \
+--enable-mbstring \
+--enable-sockets \
+--enable-gd \
+--with-jpeg \
+--with-curl \
+--with-openssl \
+--with-zlib \
+--with-iconv \
+--with-pgsql=/usr \
+--with-pdo-pgsql=/usr \
+--with-apxs2=/usr/local/apache2.4.58/bin/apxs \
+--enable-zts \
+--enable-fpm</code></pre>
+
+    <p>
+        <code>-fPIE</code> asks the compiler to generate position-independent
+        executable code, while <code>-pie</code> requests a position-independent
+        executable at link time.
+    </p>
+
+    <p>
+        These flags were part of the build troubleshooting process. They
+        should not be treated as a universal fix for PHP build failures.
+        The original compiler/linker error must be examined to determine
+        whether PIE flags are appropriate.
+    </p>
+
+    <h2>15. Verify the PHP Installation</h2>
+
+    <p>
+        Use the full executable path to verify the newly installed PHP version
+        without depending on the system PATH.
+    </p>
+
+    <pre><code>/usr/local/php8336/bin/php -v
+/usr/local/php8336/bin/php -m
+/usr/local/php8336/sbin/php-fpm -v</code></pre>
+
+    <p>
+        These commands verify the PHP CLI version, installed extensions and
+        PHP-FPM version.
+    </p>
+
+    <h2>16. Switch the PHP Environment Path</h2>
+
+    <p>
+        Installing a new PHP version does not automatically make it the
+        default command when running <code>php</code>. The shell's PATH
+        determines which executable is selected.
+    </p>
+
+    <h3>Temporary Switch</h3>
+
+    <pre><code>export PATH=/usr/local/php8336/bin:$PATH</code></pre>
+
+    <p>Verify:</p>
+
+    <pre><code>php -v
+which php</code></pre>
+
+    <h3>Permanent Switch</h3>
+
+    <pre><code>echo 'export PATH=/usr/local/php8336/bin:$PATH' &gt; /etc/profile.d/php8336.sh
+source /etc/profile.d/php8336.sh</code></pre>
+
+    <p>
+        Files under <code>/etc/profile.d/</code> are commonly used to define
+        shell environment settings for login sessions. This changes the
+        command-line environment; it does not automatically change the PHP
+        executable already loaded inside a running Apache process.
+    </p>
+
+    <h2>17. Configure php.ini</h2>
+
+    <p>
+        PHP provides production and development example configuration files.
+        Copy the production configuration to the configured PHP INI directory.
+    </p>
+
+    <pre><code>cp /usr/local/src/php-upgrade/php-8.3.36/php.ini-production \
+/usr/local/php8336/lib/php.ini</code></pre>
+
+    <p>Verify the loaded configuration:</p>
+
+    <pre><code>php --ini</code></pre>
+
+    <p>
+        This displays the loaded php.ini file and any additional scanned INI
+        configuration files.
+    </p>
+
+    <h2>18. Configure PHP-FPM</h2>
+
+    <p>
+        PHP-FPM requires its main configuration file and a pool configuration
+        file. Copy the default examples to create the working configuration.
+    </p>
+
+    <h3>Copy the Main Configuration</h3>
+
+    <pre><code>cp /usr/local/php8336/etc/php-fpm.conf.default \
+/usr/local/php8336/etc/php-fpm.conf</code></pre>
+
+    <h3>Copy the Default Pool Configuration</h3>
+
+    <pre><code>cp /usr/local/php8336/etc/php-fpm.d/www.conf.default \
+/usr/local/php8336/etc/php-fpm.d/www.conf</code></pre>
+
+    <h3>Test the PHP-FPM Configuration</h3>
+
+    <pre><code>/usr/local/php8336/sbin/php-fpm -t \
+-y /usr/local/php8336/etc/php-fpm.conf</code></pre>
+
+    <p>
+        The <code>-t</code> option tests the PHP-FPM configuration without
+        starting the service.
+    </p>
+
+    <h3>Run PHP-FPM in the Foreground</h3>
+
+    <pre><code>/usr/local/php8336/sbin/php-fpm -F \
+-y /usr/local/php8336/etc/php-fpm.conf</code></pre>
+
+    <p>
+        The <code>-F</code> option keeps PHP-FPM in the foreground. This is
+        useful for manual testing because errors can be observed directly
+        in the terminal. Stop this test process with Ctrl+C before starting
+        the systemd service.
+    </p>
+
+    <h2>19. Create a systemd Service for PHP-FPM</h2>
+
+    <p>
+        To start PHP-FPM automatically and manage it using systemd, create
+        a service unit file.
+    </p>
+
+    <pre><code>cat &gt; /etc/systemd/system/php8336-fpm.service &lt;&lt;'EOF'
+[Unit]
+Description=PHP 8.3.36 FastCGI Process Manager
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/php8336/sbin/php-fpm -F -y /usr/local/php8336/etc/php-fpm.conf
+ExecReload=/bin/kill -USR2 $MAINPID
+KillSignal=SIGQUIT
+Restart=on-failure
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+EOF</code></pre>
+
+    <p>
+        The service runs PHP-FPM in the foreground so systemd can monitor
+        its main process.
+    </p>
+
+    <h3>Check for Existing PHP-FPM Processes</h3>
+
+    <pre><code>ps -ef | grep '[p]hp-fpm'</code></pre>
+
+    <p>
+        This lists PHP-FPM processes without displaying the grep command
+        itself.
+    </p>
+
+    <h3>Stop a Manually Started Process</h3>
+
+    <pre><code>kill -QUIT 10874</code></pre>
+
+    <p>
+        Replace <code>10874</code> with the actual PHP-FPM process ID.
+        SIGQUIT requests a graceful shutdown.
+    </p>
+
+    <h3>Reload systemd Configuration</h3>
+
+    <pre><code>systemctl daemon-reload</code></pre>
+
+    <h3>Start PHP-FPM</h3>
+
+    <pre><code>systemctl start php8336-fpm</code></pre>
+
+    <h3>Check Service Status</h3>
+
+    <pre><code>systemctl status php8336-fpm</code></pre>
+
+    <h3>Check Whether the Service Is Enabled</h3>
+
+    <pre><code>systemctl is-enabled php8336-fpm</code></pre>
+
+    <h3>Enable Automatic Startup</h3>
+
+    <pre><code>systemctl enable php8336-fpm</code></pre>
+
+    <h3>Stop PHP-FPM</h3>
+
+    <pre><code>systemctl stop php8336-fpm</code></pre>
+
+    <h2>20. Configure the PHP-FPM User and Group</h2>
+
+    <p>
+        PHP-FPM workers should run under an account that has the appropriate
+        access to the application files and directories.
+    </p>
+
+    <p>
+        In the following file:
+    </p>
+
+    <pre><code>/usr/local/php8336/etc/php-fpm.d/www.conf</code></pre>
+
+    <p>Change the user and group settings as required by the server:</p>
+
+    <pre><code>;user = nobody
+;group = nobody
+user = www-data
+group = www-data</code></pre>
+
+    <p>
+        The account and group must actually exist on the server. On RHEL and
+        Oracle Linux systems, the web server account may instead be named
+        <code>apache</code>. Confirm the correct account before applying
+        the configuration.
+    </p>
+
+    <p>
+        Also check the pool's <code>listen</code>, <code>listen.owner</code>,
+        <code>listen.group</code> and <code>listen.mode</code> settings.
+        Apache must have permission to access the configured FastCGI socket
+        or network endpoint.
+    </p>
+
+    <h2>21. Troubleshoot Network Access and Proxy Issues</h2>
+
+    <p>
+        After the installation and server restart, the website became
+        unreachable. Apache did not appear to receive the request.
+        A test using cURL with proxy bypass worked, while a normal request
+        did not.
+    </p>
+
+    <h3>Observed Error</h3>
+
+    <pre><code>ERR_ADDRESS_UNREACHABLE</code></pre>
+
+    <h3>Check Proxy Environment Variables</h3>
+
+    <pre><code>env | grep -i proxy</code></pre>
+
+    <p>
+        This displays proxy-related environment variables in the current
+        shell. Proxy variables can affect outbound requests made by
+        applications, including cURL.
+    </p>
+
+    <p>
+        In this incident, the web and app servers required temporary network
+        access rules so the relevant traffic could pass through the firewall.
+    </p>
+
+    <h2>22. Add Temporary Firewall Rich Rules</h2>
+
+    <p>
+        The following commands were used to allow traffic from a specific
+        source IP address to TCP port 2443.
+    </p>
+
+    <h3>Web Server — Allow the User's IP</h3>
+
+    <pre><code>sudo firewall-cmd --zone=public \
+--add-rich-rule='rule family="ipv4" source address="192.168.12.163/32" port port="2443" protocol="tcp" accept'</code></pre>
+
+    <h3>App Server — Allow the Web Server IP</h3>
+
+    <pre><code>sudo firewall-cmd --zone=public \
+--add-rich-rule='rule family="ipv4" source address="192.168.12.60/32" port port="2443" protocol="tcp" accept'</code></pre>
+
+    <h3>List the Current Firewall Configuration</h3>
+
+    <pre><code>firewall-cmd --list-all</code></pre>
+
+    <h3>Reload the Firewall</h3>
+
+    <pre><code>sudo firewall-cmd --reload</code></pre>
+
+    <p>
+        These rich rules were added without <code>--permanent</code>, so they
+        are runtime rules. Reloading firewalld discards runtime-only changes
+        and reloads the permanent configuration.
+    </p>
+
+    <p>
+        <strong>Security note:</strong> A rich rule grants network access
+        to the specified source and port. Confirm the source IP, destination
+        port and required service before applying it. Do not open broad
+        access just to troubleshoot connectivity.
+    </p>
+
+    <h2>23. iptables Troubleshooting</h2>
+
+    <p>
+        After adding the firewall rules, the application was accessible from
+        one laptop but not from other laptops. The following command was
+        eventually executed:
+    </p>
+
+    <pre><code>iptables -F</code></pre>
+
+    <p>
+        <code>iptables -F</code> flushes rules from the selected iptables
+        tables' filter chains by default. It can remove firewall protections
+        and should not be used as a general troubleshooting solution.
+    </p>
+
+    <p>
+        It does not necessarily remove all firewall rules from every table,
+        and it can conflict with firewalld-managed configuration. Before
+        changing firewall rules, inspect the active configuration and
+        identify the specific rule blocking the traffic.
+    </p>
+
+    <h2>24. Final PHP Installation Verification</h2>
+
+    <p>
+        After installing PHP and setting the PATH, run these commands to
+        verify the active PHP executable and configuration.
+    </p>
+
+    <pre><code>php -v
+php --ini
+which php</code></pre>
+
+    <h2>25. Configure Apache to Use the PHP Apache Handler</h2>
+
+    <p>
+        PHP can integrate with Apache through the Apache PHP module
+        (<code>apache2handler</code>) or through PHP-FPM using FastCGI.
+        The server was initially using PHP-FPM, and the configuration was
+        changed to use the Apache Handler.
+    </p>
+
+    <h3>25.1 Load the PHP Apache Module</h3>
+
+    <p>
+        Since PHP was configured with <code>--with-apxs2</code>, the build
+        generated the Apache module file:
+    </p>
+
+    <pre><code>modules/libphp.so</code></pre>
+
+    <p>
+        Add the following directive in the Apache configuration file,
+        such as <code>httpd.conf</code>:
+    </p>
+
+    <pre><code>LoadModule php_module modules/libphp.so</code></pre>
+
+    <p>
+        This loads the PHP module into Apache. The module must be compatible
+        with the Apache version, architecture and thread model.
+    </p>
+
+    <h3>25.2 Set the PHP Request Handler</h3>
+
+    <pre><code>&lt;FilesMatch \.php$&gt;
+    SetHandler application/x-httpd-php
+&lt;/FilesMatch&gt;</code></pre>
+
+    <p>
+        The <code>FilesMatch</code> directive matches files ending in
+        <code>.php</code>. The <code>SetHandler</code> directive tells
+        Apache to process matching files using the PHP Apache handler.
+    </p>
+
+    <h2>26. Change Apache from PHP-FPM to Apache Handler</h2>
+
+    <p>
+        The previous Apache configuration forwarded PHP requests to
+        PHP-FPM through FastCGI. To switch to the Apache PHP module,
+        the relevant FastCGI forwarding rules were disabled.
+    </p>
+
+    <h3>Previous PHP-FPM Configuration</h3>
+
+    <pre><code>#&lt;LocationMatch ".*(icp/v1.0/IcpServices)$"&gt;
+#      ProxyPass fcgi://127.0.0.1:9000/web/AxMwWeb/htdocs/Ppi_Icp_Web/Icp_Services.php
+#&lt;/LocationMatch&gt;
+
+#&lt;LocationMatch "^/([A-Za-z].*\.php(/.*)?)$"&gt;
+#       ProxyPass fcgi://127.0.0.1:9000/web/AxMwWeb/htdocs/$1
+#&lt;/LocationMatch&gt;</code></pre>
+
+    <p>
+        These rules forwarded matching requests to PHP-FPM at
+        <code>127.0.0.1:9000</code>.
+    </p>
+
+    <h3>Replacement AliasMatch Configuration</h3>
+
+    <pre><code>AliasMatch "^/([A-Za-z][A-Za-z0-9_./-]*\.php)$" "/web/AxMwWeb/htdocs/$1"</code></pre>
+
+    <h3>Why Was AliasMatch Used?</h3>
+
+    <p>
+        The Apache DocumentRoot was configured as:
+    </p>
+
+    <pre><code>DocumentRoot "/web/AxMwWeb/htdocs/Customer-Portal"</code></pre>
+
+    <p>
+        However, some requests referenced PHP files located outside the
+        <code>Customer-Portal</code> directory. For example:
+    </p>
+
+    <pre><code>/Php_Icp_Web/Icp_Services.php</code></pre>
+
+    <p>
+        The AliasMatch rule maps the requested URL path to a filesystem path
+        under <code>/web/AxMwWeb/htdocs/</code>. The captured portion
+        <code>$1</code> is substituted into the target filesystem path.
+    </p>
+
+    <p>
+        This allows the request to map to:
+    </p>
+
+    <pre><code>/web/AxMwWeb/htdocs/Php_Icp_Web/Icp_Services.php</code></pre>
+
+    <p>
+        <strong>Important distinction:</strong> AliasMatch performs URL-to-file
+        path mapping; it does not itself execute PHP. The PHP Apache handler
+        processes the mapped PHP file. The rule also needs careful validation
+        to prevent unintended path access. Ensure the target directories are
+        covered by the appropriate Apache access controls and that the mapping
+        does not expose files outside the intended application.
+    </p>
+
+    <h2>27. Configure cURL to Bypass the Proxy for Internal Requests</h2>
+
+    <p>
+        After switching from PHP-FPM to the Apache Handler, the application
+        experienced an issue with cURL requests.
+    </p>
+
+    <p>
+        The application sends requests through <code>Icp_Services.php</code>
+        using cURL. Under PHP-FPM, the proxy environment variables were not
+        set. Under Apache Handler, the proxy variables were present.
+    </p>
+
+    <p>
+        This caused internal requests to be routed through the proxy instead
+        of connecting directly to the internal application host.
+    </p>
+
+    <h3>Code Change</h3>
+
+    <pre><code>curl_setopt($Curl, CURLOPT_NOPROXY, "icpapp.in");</code></pre>
+
+    <p>
+        Add this after configuring the cURL URL:
+    </p>
+
+    <pre><code>curl_setopt($Curl, CURLOPT_URL, APP_URL);
+curl_setopt($Curl, CURLOPT_NOPROXY, "icpapp.in");</code></pre>
+
+    <p>
+        <code>CURLOPT_NOPROXY</code> specifies hosts that should bypass the
+        configured proxy. This is useful when internal application requests
+        must connect directly.
+    </p>
+
+    <p>
+        The exact host must match the hostname used in the URL. If multiple
+        internal hosts are required, configure the appropriate comma-separated
+        host list.
+    </p>
+
+    <h2>28. PHP Program to Check Proxy Environment Variables</h2>
+
+    <p>
+        A small PHP program was used to compare the environment under
+        PHP-FPM and Apache Handler.
+    </p>
+
+    <pre><code>&lt;?php
+echo "PHP Version: " . PHP_VERSION . "\n";
+echo "SAPI: " . PHP_SAPI . "\n";
+echo "Loaded INI: " . php_ini_loaded_file() . "\n";
+echo "cURL: " . (extension_loaded('curl') ? 'Yes' : 'No') . "\n";
+echo "cURL version: " . (curl_version()['version'] ?? 'Unavailable') . "\n";
+echo "Proxy environment:\n";
+
+foreach (['http_proxy', 'https_proxy', 'HTTP_PROXY', 'HTTPS_PROXY', 'no_proxy', 'NO_PROXY'] as $key) {
+    echo $key . " = " . (getenv($key) ?: 'Not set') . "\n";
+}
+?&gt;</code></pre>
+
+    <h3>Output Under PHP-FPM</h3>
+
+    <pre><code>PHP Version: 8.3.36
+SAPI: fpm-fcgi
+Loaded INI: /usr/local/php8336/lib/php.ini
+cURL: Yes
+cURL version: 7.29.0
+
+Proxy environment:
+http_proxy = Not set
+https_proxy = Not set
+HTTP_PROXY = Not set
+HTTPS_PROXY = Not set
+no_proxy = Not set
+NO_PROXY = Not set</code></pre>
+
+    <h3>Output Under Apache Handler</h3>
+
+    <pre><code>PHP Version: 8.3.36
+SAPI: apache2handler
+Loaded INI: /usr/local/php8336/lib/php.ini
+cURL: Yes
+cURL version: 7.29.0
+
+Proxy environment:
+http_proxy = http://192.168.12.10:3128
+https_proxy = http://192.168.12.10:3128
+HTTP_PROXY = http://192.168.12.10:3128
+HTTPS_PROXY = http://192.168.12.10:3128
+no_proxy = localhost,127.0.0.1,192.168.12.60
+NO_PROXY = localhost,127.0.0.1,192.168.12.60</code></pre>
+
+    <h3>Understanding the SAPI Values</h3>
+
+    <table>
+        <thead>
+            <tr><th>SAPI</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>fpm-fcgi</code></td><td>PHP is running through PHP-FPM and FastCGI.</td></tr>
+            <tr><td><code>apache2handler</code></td><td>PHP is running directly as an Apache module.</td></tr>
+            <tr><td><code>cli</code></td><td>PHP is running from the command line.</td></tr>
+        </tbody>
+    </table>
+
+    <p>
+        This comparison helped identify why the same PHP application behaved
+        differently depending on the SAPI used.
+    </p>
+
+    <h2>29. Oracle Linux 8.9 — PHP Installation</h2>
+
+    <p>
+        The PPIM server was running Oracle Linux Server 8.9. The PHP source
+        installation used a separate Apache installation under
+        <code>/usr/local/apache2.4.58</code>.
+    </p>
+
+    <h3>Create the Source Directory and Extract PHP</h3>
+
+    <pre><code>mkdir -p /usr/local/src/php-upgrade
+cd /usr/local/src/php-upgrade
+tar -xvzf php-8.3.36.tar.gz
+cd /usr/local/src/php-upgrade/php-8.3.36</code></pre>
+
+    <h3>Configure PHP</h3>
+
+    <pre><code>./configure \
+--prefix=/usr/local/php8336 \
+--with-config-file-path=/usr/local/php8336/lib \
+--with-config-file-scan-dir=/usr/local/php8336/etc/conf.d \
+--enable-cli \
+--enable-mbstring \
+--enable-sockets \
+--enable-gd \
+--with-jpeg \
+--with-curl \
+--with-openssl \
+--with-zlib \
+--with-iconv \
+--with-pgsql=/usr \
+--with-pdo-pgsql=/usr \
+--with-pdo-sqlite \
+--with-sqlite3 \
+--with-apxs2=/usr/local/apache2.4.58/bin/apxs \
+--enable-zts \
+--enable-fpm</code></pre>
+
+    <p>
+        The main difference from the ICP web server configuration is the
+        Apache APXS path. Here it points to the separately installed Apache
+        2.4.58 directory.
+    </p>
+
+    <h2>30. Troubleshoot Oracle Linux YUM/DNF Repository Errors</h2>
+
+    <p>
+        During PHP configuration, the following package installation failed:
+    </p>
+
+    <pre><code>dnf install -y libpng-devel</code></pre>
+
+    <p>Error:</p>
+
+    <pre><code>Errors during downloading metadata for repository 'ol8_u9_baseos_base':
+Status code: 404
+http://192.168.12.6:8081/Oracle_8.9/dvd/BaseOS/repodata/repomd.xml
+
+Error: Failed to download metadata for repo 'ol8_u9_baseos_base'</code></pre>
+
+    <p>
+        The issue was caused by an internal YUM/DNF repository URL pointing
+        to a location that returned HTTP 404.
+    </p>
+
+    <h3>30.1 Investigate the Repository Configuration</h3>
+
+    <pre><code>nmtui
+
+grep -RniE '192\.168\.12\.6|ol8_u9_baseos_base|baseurl' /etc/yum.repos.d/
+
+curl -I https://yum.oracle.com/repo/OracleLinux/OL8/9/baseos/base/x86_64/
+
+curl -I https://yum.oracle.com/repo/OracleLinux/OL8/appstream/x86_64/
+
+cat /etc/yum.repos.d/oracle-linux-ol8.repo_org
+
+ls -l /etc/yum.repos.d/*.repo
+
+curl -I https://yum.oracle.com/repo/OracleLinux/OL8/9/baseos/base/x86_64/repodata/repomd.xml
+
+curl -I https://yum.oracle.com/repo/OracleLinux/OL8/appstream/x86_64/repodata/repomd.xml</code></pre>
+
+    <p>
+        These commands were used to inspect the repository configuration,
+        check the internal repository address, and test access to Oracle's
+        repository endpoints.
+    </p>
+
+    <h3>30.2 Back Up the Existing Repository Files</h3>
+
+    <pre><code>mkdir -p /etc/yum.repos.d/backup_before_oracle_switch
+
+cp -a /etc/yum.repos.d/*.repo \
+/etc/yum.repos.d/backup_before_oracle_switch/</code></pre>
+
+    <p>
+        This creates a backup of the existing repository configuration before
+        modifying it.
+    </p>
+
+    <h3>30.3 Disable the Existing Repository Files</h3>
+
+    <pre><code>mv /etc/yum.repos.d/uek-ol8.repo \
+/etc/yum.repos.d/uek-ol8.repo.disabled
+
+mv /etc/yum.repos.d/oracle-linux-ol8.repo \
+/etc/yum.repos.d/oracle-linux-ol8.repo.disabled</code></pre>
+
+    <h3>30.4 Restore the Original Oracle Repository File</h3>
+
+    <pre><code>cp /etc/yum.repos.d/oracle-linux-ol8.repo_org \
+/etc/yum.repos.d/oracle-linux-ol8.repo</code></pre>
+
+    <h3>30.5 Enable the Required Repositories</h3>
+
+    <pre><code>sed -i '/^\[ol8_u9_baseos_base\]/,/^\[/ s/^enabled=.*/enabled=1/' \
+/etc/yum.repos.d/oracle-linux-ol8.repo
+
+sed -i '/^\[ol8_appstream\]/,/^\[/ s/^enabled=.*/enabled=1/' \
+/etc/yum.repos.d/oracle-linux-ol8.repo</code></pre>
+
+    <p>
+        These commands modify the enabled setting in the specified repository
+        sections. Review the resulting file because the section-range
+        expression should be checked against the actual repository file format.
+    </p>
+
+    <h3>30.6 Verify Repository Configuration</h3>
+
+    <pre><code>grep -A5 -E '^\[ol8_(u9_baseos_base|appstream)\]' \
+/etc/yum.repos.d/oracle-linux-ol8.repo</code></pre>
+
+    <h3>30.7 Clear the Cache and Rebuild Metadata</h3>
+
+    <pre><code>dnf clean all
+rm -rf /var/cache/dnf/*
+dnf makecache
+dnf repolist</code></pre>
+
+    <p>
+        <code>dnf clean all</code> clears cached repository data.
+        <code>dnf makecache</code> downloads fresh repository metadata.
+        <code>dnf repolist</code> displays the configured repositories.
+    </p>
+
+    <p>
+        After correcting the internal repository configuration, package
+        installation worked successfully.
+    </p>
+
+    <p>
+        <strong>Important:</strong> Repository changes affect future software
+        updates as well as this PHP installation. Confirm that the server is
+        permitted to use the selected Oracle repositories and that its
+        repository configuration matches the organisation's update policy.
+    </p>
+
+    <h2>31. Install Oracle Linux PHP Development Dependencies</h2>
+
+    <p>
+        The following development packages were installed to resolve missing
+        dependencies during PHP configuration.
+    </p>
+
+    <pre><code>dnf install -y libpng-devel
+dnf install -y libjpeg-turbo-devel
+dnf install -y sqlite-devel</code></pre>
+
+    <h2>32. Verify PHP CLI, Extensions and PHP-FPM</h2>
+
+    <pre><code>/usr/local/php8336/bin/php -v
+/usr/local/php8336/bin/php -m
+/usr/local/php8336/sbin/php-fpm -v</code></pre>
+
+    <p>
+        These commands verify that the expected PHP version was installed,
+        check the compiled extensions and confirm the PHP-FPM binary version.
+    </p>
+
+    <h2>33. Check PHP-FPM User, Group and Listening Configuration</h2>
+
+    <p>
+        To inspect the PHP-FPM pool configuration, use:
+    </p>
+
+    <pre><code>grep -nE '^(user|group|listen|listen.owner|listen.group|listen.mode)' \
+/usr/local/php8336/etc/php-fpm.d/www.conf</code></pre>
+
+    <p>
+        This displays the configured worker user, group and listening
+        settings, including socket ownership and permissions when present.
+    </p>
+
+    <p>
+        If no output is displayed, check whether the settings are commented
+        out or have leading whitespace. The expression above matches lines
+        beginning directly with the listed setting names.
+    </p>
+
+    <h2>34. PHP-FPM vs Apache Handler</h2>
+
+    <table>
+        <thead>
+            <tr><th>Feature</th><th>PHP-FPM</th><th>Apache Handler</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Integration</td><td>Uses FastCGI between Apache and PHP-FPM.</td><td>PHP runs as a module inside Apache.</td></tr>
+            <tr><td>PHP process</td><td>Separate PHP-FPM worker processes.</td><td>PHP module loaded into Apache processes.</td></tr>
+            <tr><td>Apache configuration</td><td>Uses FastCGI proxy configuration.</td><td>Uses LoadModule and SetHandler.</td></tr>
+            <tr><td>PHP SAPI</td><td><code>fpm-fcgi</code></td><td><code>apache2handler</code></td></tr>
+            <tr><td>Process management</td><td>PHP-FPM can be managed independently through systemd.</td><td>PHP module lifecycle follows Apache.</td></tr>
+            <tr><td>Common endpoint</td><td>TCP port 9000 or a Unix socket.</td><td>No separate FastCGI listener is required.</td></tr>
+        </tbody>
+    </table>
+
+    <h2>35. Important Troubleshooting Checklist</h2>
+
+    <ul>
+        <li>Check the operating system version before selecting packages.</li>
+        <li>Back up the existing Apache PHP module before replacing it.</li>
+        <li>Verify the downloaded PHP and OpenSSL source archives.</li>
+        <li>Check compiler, build tools and development dependencies.</li>
+        <li>Run configure again after changing dependencies or build options.</li>
+        <li>Use <code>make distclean</code> before a fresh configuration when needed.</li>
+        <li>Check <code>make test</code> output before installation.</li>
+        <li>Verify the custom OpenSSL library paths and runtime dependencies.</li>
+        <li>Check PHP-FPM configuration and worker permissions.</li>
+        <li>Check proxy variables when internal cURL requests fail.</li>
+        <li>Inspect firewalld and iptables rules before changing network access.</li>
+        <li>Verify Apache module compatibility before loading <code>libphp.so</code>.</li>
+        <li>Check the active PHP SAPI to identify whether a request uses FPM or Apache Handler.</li>
+        <li>Check PHP and Apache logs when a request fails.</li>
+    </ul>
+
+    <h2>36. Overall Installation Flow</h2>
+
+    <ol>
+        <li>Check the Linux operating system version.</li>
+        <li>Back up the existing Apache PHP module.</li>
+        <li>Download and verify the PHP source archive.</li>
+        <li>Extract PHP into the source directory.</li>
+        <li>Check compiler and build tool versions.</li>
+        <li>Install the required development dependencies.</li>
+        <li>Install a separate OpenSSL version if required.</li>
+        <li>Configure the OpenSSL environment variables when using a custom installation.</li>
+        <li>Run the PHP configure command with the required extensions and integration options.</li>
+        <li>Compile PHP using Make.</li>
+        <li>Run the PHP test suite.</li>
+        <li>Install PHP under the custom prefix.</li>
+        <li>Configure php.ini and the command-line PATH.</li>
+        <li>Configure PHP-FPM and its systemd service if required.</li>
+        <li>Configure Apache to use either PHP-FPM or the Apache PHP module.</li>
+        <li>Test PHP execution, cURL requests and internal application connectivity.</li>
+        <li>Verify the final PHP version and SAPI.</li>
+    </ol>
+</section>
+
 <section id="github">
   <h2>GitHub — create private repositories and push code</h2>
   <h3>1. Install and authenticate GitHub CLI</h3>
@@ -732,6 +2878,747 @@ git remote add origin https://github.com/YOUR_GITHUB_USERNAME/Anime-Hub.git
 git remote -v
 git push -u origin main</code></pre>
   <div class="callout warning">Check <code>git status</code> before committing. Never commit <code>.env</code>, passwords, bridge tokens, private keys, database dumps containing private data, or other secrets. Add them to <code>.gitignore</code>.</div>
+</section>
+
+<section id="github1">
+    <h2>Git & GitHub — Repository Setup and Version Control</h2>
+
+    <h3>1. What is Git?</h3>
+
+    <p>
+        Git is a distributed version control system used to track changes in source code and files. It allows developers to maintain different versions of a project, compare changes, create branches and collaborate with other developers.
+    </p>
+
+    <p>
+        Git works locally on a computer. GitHub is a cloud-based platform that hosts Git repositories and provides collaboration features.
+    </p>
+
+    <h4>Git vs GitHub</h4>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Git</th>
+                <th>GitHub</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Version control system.</td>
+                <td>Online Git repository hosting platform.</td>
+            </tr>
+            <tr>
+                <td>Works locally.</td>
+                <td>Hosts repositories remotely.</td>
+            </tr>
+            <tr>
+                <td>Tracks file changes.</td>
+                <td>Supports collaboration and code sharing.</td>
+            </tr>
+            <tr>
+                <td>Provides commit, branch, merge and other commands.</td>
+                <td>Provides pull requests, issues and project management.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>2. Check Git Installation</h3>
+
+    <p>
+        Before using Git, check whether it is installed on the system.
+    </p>
+
+    <pre><code>git --version</code></pre>
+
+    <p>
+        If Git is installed, it displays the installed version.
+    </p>
+
+    <pre><code>git version 2.x.x</code></pre>
+
+    <h3>3. Create a .gitignore File</h3>
+
+    <p>
+        The <code>.gitignore</code> file specifies which untracked files and directories Git should ignore. These files will not normally be included when using <code>git add .</code>.
+    </p>
+
+    <p>
+        It is commonly used to exclude virtual environments, cache files, temporary files, database files, build output and sensitive configuration files.
+    </p>
+
+    <h4>Create the File</h4>
+
+    <pre><code>touch .gitignore</code></pre>
+
+    <h4>Example .gitignore for a Python + Angular Project</h4>
+
+    <pre><code># Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Python build files
+build/
+dist/
+*.egg-info/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Angular / Node.js
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Environment-specific configuration
+*.local
+
+# Build output
+out/
+tmp/</code></pre>
+
+    <p>
+        Important: Do not blindly ignore every database file. If a database is required for project setup or contains seed data that should be version-controlled, manage that file separately.
+    </p>
+
+    <p>
+        Also, <code>.gitignore</code> does not automatically stop tracking files that Git is already tracking. To stop tracking an existing file while keeping it locally, use:
+    </p>
+
+    <pre><code>git rm --cached filename</code></pre>
+
+    <h3>4. Initialize a Git Repository</h3>
+
+    <p>
+        Navigate to the project directory and initialize Git.
+    </p>
+
+    <pre><code>cd Project/ExTaNo_Web
+git init</code></pre>
+
+    <p>
+        The <code>git init</code> command creates a hidden <code>.git</code> directory containing the repository's internal metadata, history and configuration.
+    </p>
+
+    <h4>Check Repository Status</h4>
+
+    <pre><code>git status</code></pre>
+
+    <p>
+        Displays the current repository state, including modified files, untracked files and staged changes.
+    </p>
+
+    <h3>5. Configure Git Username and Email</h3>
+
+    <p>
+        Git stores a username and email address with commit metadata. These details identify the author of each commit. They are not the same as GitHub authentication credentials.
+    </p>
+
+    <h4>Global Configuration</h4>
+
+    <p>
+        Global configuration applies to all Git repositories belonging to the current operating-system user unless overridden by local configuration.
+    </p>
+
+    <pre><code>git config --global user.name "Aathi0001"
+git config --global user.email "your-email@example.com"</code></pre>
+
+    <h4>View Global Configuration</h4>
+
+    <pre><code>git config --global --list</code></pre>
+
+    <h4>Local Configuration</h4>
+
+    <p>
+        Local configuration applies only to the current repository and overrides the corresponding global settings.
+    </p>
+
+    <pre><code>git config --local user.name "Aathi0001"
+git config --local user.email "your-email@example.com"</code></pre>
+
+    <h4>View Local Configuration</h4>
+
+    <pre><code>git config --local --list</code></pre>
+
+    <h4>Global vs Local Configuration</h4>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Global</th>
+                <th>Local</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Applies to all repositories.</td>
+                <td>Applies only to one repository.</td>
+            </tr>
+            <tr>
+                <td>Stored in user-level Git configuration.</td>
+                <td>Stored in repository-level Git configuration.</td>
+            </tr>
+            <tr>
+                <td>Can be overridden by local configuration.</td>
+                <td>Has higher precedence than global configuration.</td>
+            </tr>
+            <tr>
+                <td>Useful for personal defaults.</td>
+                <td>Useful for project-specific identities.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>6. Stage and Commit Files</h3>
+
+    <p>
+        Git uses a staging area to select which changes should be included in the next commit.
+    </p>
+
+    <h4>Stage All Changes</h4>
+
+    <pre><code>git add .</code></pre>
+
+    <p>
+        Adds new and modified files under the current directory to the staging area, respecting applicable ignore rules.
+    </p>
+
+    <h4>Check Staged Files</h4>
+
+    <pre><code>git status</code></pre>
+
+    <h4>Create a Commit</h4>
+
+    <pre><code>git commit -m "Initial commit: ExTaNo project setup"</code></pre>
+
+    <p>
+        A commit creates a snapshot of the staged changes in the local Git repository. Each commit has a unique identifier called a commit hash.
+    </p>
+
+    <h4>View Commit History</h4>
+
+    <pre><code>git log
+git log --oneline</code></pre>
+
+    <h3>7. Connect Local Repository to GitHub</h3>
+
+    <p>
+        A remote repository is a Git repository hosted on another system, such as GitHub. We connect the local repository to the remote repository using a remote URL.
+    </p>
+
+    <h4>Add Remote Repository</h4>
+
+    <pre><code>git remote add origin https://github.com/Aathi0001/ExTaNo.git</code></pre>
+
+    <p>
+        Here, <code>origin</code> is the default conventional name assigned to the remote repository.
+    </p>
+
+    <h4>If origin Already Exists</h4>
+
+    <pre><code>git remote set-url origin https://github.com/Aathi0001/ExTaNo.git</code></pre>
+
+    <p>
+        This updates the URL of an existing remote instead of creating another remote.
+    </p>
+
+    <h4>Rename the Current Branch to main</h4>
+
+    <pre><code>git branch -M main</code></pre>
+
+    <p>
+        Renames the current branch to <code>main</code>. This is commonly used to rename the default branch from <code>master</code> to <code>main</code>.
+    </p>
+
+    <h4>Verify Remote Configuration</h4>
+
+    <pre><code>git remote -v</code></pre>
+
+    <h3>8. Authentication Method 1 — Personal Access Token (PAT)</h3>
+
+    <p>
+        A Personal Access Token is an authentication token used instead of an account password when accessing GitHub through HTTPS.
+    </p>
+
+    <h4>Step 1: Generate a Token</h4>
+
+    <ol>
+        <li>Open GitHub.</li>
+        <li>Go to Settings.</li>
+        <li>Open Developer Settings.</li>
+        <li>Select Personal Access Tokens.</li>
+        <li>Select Fine-grained tokens.</li>
+        <li>Generate a new token.</li>
+        <li>Select the required repository.</li>
+        <li>Under Repository permissions, set Contents to Read and write.</li>
+        <li>Generate the token.</li>
+        <li>Copy and securely store the token.</li>
+    </ol>
+
+    <p>
+        The token should have only the minimum permissions required for the intended operation.
+    </p>
+
+    <h4>Step 2: Configure HTTPS Remote</h4>
+
+    <pre><code>git remote add origin https://github.com/Aathi0001/ExTaNo.git</code></pre>
+
+    <h4>Step 3: Push Files</h4>
+
+    <pre><code>git add .
+git commit -m "Initial commit: ExTaNo project setup"
+git push -u origin main</code></pre>
+
+    <p>
+        When prompted for credentials:
+    </p>
+
+    <ul>
+        <li>Username: GitHub username.</li>
+        <li>Password: Personal Access Token.</li>
+    </ul>
+
+    <p>
+        GitHub does not accept the normal account password for Git HTTPS authentication. A credential manager such as Git Credential Manager can securely store and reuse authentication credentials.
+    </p>
+
+    <h4>Important Security Note</h4>
+
+    <p>
+        Never place a PAT directly inside a Git remote URL, source code, scripts or committed configuration files. Treat it like a password.
+    </p>
+
+    <h3>9. Authentication Method 2 — SSH Using Ed25519</h3>
+
+    <p>
+        SSH (Secure Shell) provides an encrypted connection between a local computer and GitHub. Instead of entering a token repeatedly, SSH uses a public-private key pair for authentication.
+    </p>
+
+    <p>
+        Ed25519 is a modern public-key cryptographic algorithm commonly used for SSH authentication.
+    </p>
+
+    <h4>Step 1: Generate an SSH Key</h4>
+
+    <p>
+        Linux and Windows PowerShell:
+    </p>
+
+    <pre><code>ssh-keygen -t ed25519 -C "your-email@example.com"</code></pre>
+
+    <p>
+        The command generates two files:
+    </p>
+
+    <ul>
+        <li><code>id_ed25519</code> – Private key.</li>
+        <li><code>id_ed25519.pub</code> – Public key.</li>
+    </ul>
+
+    <p>
+        The private key must remain on your computer and must never be shared. The public key is the one uploaded to GitHub.
+    </p>
+
+    <h4>Step 2: Start SSH Agent</h4>
+
+    <p><strong>Linux</strong></p>
+
+    <pre><code>eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519</code></pre>
+
+    <p><strong>Windows PowerShell (Administrator)</strong></p>
+
+    <pre><code>Set-Service ssh-agent -StartupType Automatic
+Start-Service ssh-agent</code></pre>
+
+    <p><strong>Windows PowerShell (Normal)</strong></p>
+
+    <pre><code>ssh-add $env:USERPROFILE\.ssh\id_ed25519</code></pre>
+
+    <p>
+        The SSH agent manages private keys and makes them available to SSH authentication processes.
+    </p>
+
+    <h4>Step 3: Copy the Public Key</h4>
+
+    <p><strong>Linux</strong></p>
+
+    <pre><code>cat ~/.ssh/id_ed25519.pub</code></pre>
+
+    <p><strong>Windows PowerShell</strong></p>
+
+    <pre><code>Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub</code></pre>
+
+    <h4>Step 4: Add the Public Key to GitHub</h4>
+
+    <ol>
+        <li>Open GitHub Settings.</li>
+        <li>Select SSH and GPG keys.</li>
+        <li>Click New SSH key.</li>
+        <li>Enter a suitable title, such as My Laptop.</li>
+        <li>Select Authentication Key.</li>
+        <li>Paste the public key.</li>
+        <li>Click Add SSH key.</li>
+    </ol>
+
+    <h4>Step 5: Test the SSH Connection</h4>
+
+    <pre><code>ssh -T git@github.com</code></pre>
+
+    <p>
+        If authentication succeeds, GitHub displays a message confirming successful authentication. GitHub does not provide shell access through this connection.
+    </p>
+
+    <h3>10. SSH Configuration Using a Direct IP Address</h3>
+
+    <p>
+        Sometimes an office network may have DNS restrictions or connection problems when resolving a domain name. In such cases, a direct IP address can be tested as a temporary diagnostic approach.
+    </p>
+
+    <p>
+        For example, if a custom private key has been generated:
+    </p>
+
+    <pre><code>ssh -T -p 22 -i ~/.ssh/id_ed25519_Git_Aathi0001 git@140.82.112.4</code></pre>
+
+    <p>
+        The IP address above is an example from the existing setup. GitHub IP addresses can change, so verify the current official GitHub IP ranges before depending on a fixed address.
+    </p>
+
+    <h4>Create SSH Configuration</h4>
+
+    <pre><code>nano ~/.ssh/config</code></pre>
+
+    <p>
+        Add the following configuration:
+    </p>
+
+    <pre><code>Host github.com
+    HostName 140.82.112.4
+    User git
+    Port 22
+    IdentityFile ~/.ssh/id_ed25519_Git_Aathi0001
+    IdentitiesOnly yes</code></pre>
+
+    <h4>Set Configuration Permissions</h4>
+
+    <pre><code>chmod 600 ~/.ssh/config</code></pre>
+
+    <p>
+        This restricts access to the SSH configuration file to its owner.
+    </p>
+
+    <h4>Test the Connection</h4>
+
+    <pre><code>ssh -T git@github.com</code></pre>
+
+    <p>
+        Important: Hardcoding a GitHub IP can become unreliable if the IP changes. It can also interfere with host-key verification and network routing. Prefer normal DNS resolution or an approved network solution. Do not disable SSH host-key checking to work around connectivity problems.
+    </p>
+
+    <h3>11. Change Remote URL from HTTPS to SSH</h3>
+
+    <p>
+        If the repository is already configured with an HTTPS URL, it can be changed to use SSH authentication.
+    </p>
+
+    <h4>Check Existing Remote</h4>
+
+    <pre><code>git remote -v</code></pre>
+
+    <h4>Change Remote URL</h4>
+
+    <pre><code>git remote set-url origin git@github.com:Aathi0001/ExTaNo.git</code></pre>
+
+    <h4>If origin Does Not Exist</h4>
+
+    <pre><code>git remote add origin git@github.com:Aathi0001/ExTaNo.git</code></pre>
+
+    <h4>Verify the Remote</h4>
+
+    <pre><code>git remote -v</code></pre>
+
+    <h4>Push to GitHub</h4>
+
+    <pre><code>git push -u origin main</code></pre>
+
+    <p>
+        The <code>-u</code> option sets the upstream tracking branch. After the first successful push, Git generally knows which remote branch to use for future push and pull operations.
+    </p>
+
+    <h3>12. Clone a Repository on Another Laptop</h3>
+
+    <p>
+        Cloning downloads a remote Git repository and creates a local working copy, including its available repository history.
+    </p>
+
+    <h4>Clone Using HTTPS</h4>
+
+    <pre><code>git clone https://github.com/Aathi0001/ExTaNo.git</code></pre>
+
+    <h4>Clone Using SSH</h4>
+
+    <pre><code>git clone git@github.com:Aathi0001/ExTaNo.git</code></pre>
+
+    <p>
+        The authentication method depends on the configured remote URL and the credentials or SSH keys available on that laptop.
+    </p>
+
+    <h3>13. Pull Updates from GitHub</h3>
+
+    <p>
+        The <code>git pull</code> command retrieves changes from a remote repository and integrates them into the current local branch.
+    </p>
+
+    <pre><code>git pull origin main</code></pre>
+
+    <p>
+        By default, Git pull performs a fetch followed by an integration operation, commonly a merge unless configured to rebase.
+    </p>
+
+    <h3>14. Push Local Updates to GitHub</h3>
+
+    <p>
+        Whenever local project files are changed, the changes can be committed and uploaded to GitHub.
+    </p>
+
+    <pre><code>git add .
+git commit -m "Updated ExTaNo"
+git push</code></pre>
+
+    <p>
+        The push command uploads local commits to the configured upstream branch.
+    </p>
+
+    <h3>15. Common Git Commands</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Command</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>git --version</code></td>
+                <td>Checks installed Git version.</td>
+            </tr>
+            <tr>
+                <td><code>git init</code></td>
+                <td>Initializes a local repository.</td>
+            </tr>
+            <tr>
+                <td><code>git status</code></td>
+                <td>Displays repository status.</td>
+            </tr>
+            <tr>
+                <td><code>git add .</code></td>
+                <td>Stages changes under the current directory.</td>
+            </tr>
+            <tr>
+                <td><code>git add filename</code></td>
+                <td>Stages a specific file.</td>
+            </tr>
+            <tr>
+                <td><code>git commit -m "message"</code></td>
+                <td>Creates a commit.</td>
+            </tr>
+            <tr>
+                <td><code>git log</code></td>
+                <td>Displays commit history.</td>
+            </tr>
+            <tr>
+                <td><code>git log --oneline</code></td>
+                <td>Displays compact commit history.</td>
+            </tr>
+            <tr>
+                <td><code>git remote -v</code></td>
+                <td>Displays remote URLs.</td>
+            </tr>
+            <tr>
+                <td><code>git remote add origin URL</code></td>
+                <td>Adds a remote repository.</td>
+            </tr>
+            <tr>
+                <td><code>git remote set-url origin URL</code></td>
+                <td>Changes remote URL.</td>
+            </tr>
+            <tr>
+                <td><code>git branch</code></td>
+                <td>Lists local branches.</td>
+            </tr>
+            <tr>
+                <td><code>git branch -M main</code></td>
+                <td>Renames the current branch.</td>
+            </tr>
+            <tr>
+                <td><code>git push</code></td>
+                <td>Uploads local commits.</td>
+            </tr>
+            <tr>
+                <td><code>git pull</code></td>
+                <td>Fetches and integrates remote changes.</td>
+            </tr>
+            <tr>
+                <td><code>git fetch</code></td>
+                <td>Downloads remote updates without integrating them.</td>
+            </tr>
+            <tr>
+                <td><code>git clone URL</code></td>
+                <td>Downloads a repository.</td>
+            </tr>
+            <tr>
+                <td><code>git diff</code></td>
+                <td>Displays unstaged changes.</td>
+            </tr>
+            <tr>
+                <td><code>git diff --staged</code></td>
+                <td>Displays staged changes.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>16. Understanding the Git Workflow</h3>
+
+    <p>
+        Git maintains different areas to manage changes before they become part of the repository history.
+    </p>
+
+    <ol>
+        <li><strong>Working Directory:</strong> Where project files are created and modified.</li>
+        <li><strong>Staging Area:</strong> Where selected changes are prepared for the next commit.</li>
+        <li><strong>Local Repository:</strong> Where commits and project history are stored.</li>
+        <li><strong>Remote Repository:</strong> The repository hosted on platforms such as GitHub.</li>
+    </ol>
+
+    <h4>Typical Workflow</h4>
+
+    <pre><code>Working Directory
+        |
+        | git add
+        v
+Staging Area
+        |
+        | git commit
+        v
+Local Repository
+        |
+        | git push
+        v
+Remote Repository (GitHub)</code></pre>
+
+    <h4>Receiving Updates</h4>
+
+    <pre><code>Remote Repository (GitHub)
+        |
+        | git fetch
+        v
+Remote Tracking Branch
+        |
+        | git merge / git rebase
+        v
+Local Branch</code></pre>
+
+    <h3>17. Common Git Problems</h3>
+
+    <h4>Problem 1: Remote origin Already Exists</h4>
+
+    <p>
+        This happens when a remote named <code>origin</code> is already configured.
+    </p>
+
+    <pre><code>git remote set-url origin git@github.com:Aathi0001/ExTaNo.git</code></pre>
+
+    <h4>Problem 2: Authentication Failed</h4>
+
+    <p>
+        This may happen when the PAT is invalid, expired, lacks permissions or the SSH key is not registered with GitHub.
+    </p>
+
+    <p>
+        Verify HTTPS credentials or test the SSH connection.
+    </p>
+
+    <pre><code>ssh -T git@github.com</code></pre>
+
+    <h4>Problem 3: Failed to Push Because Remote Contains Changes</h4>
+
+    <p>
+        This occurs when the remote branch contains commits that are not present in the local branch.
+    </p>
+
+    <pre><code>git pull --rebase origin main
+git push origin main</code></pre>
+
+    <p>
+        Resolve any conflicts during the rebase before pushing. Avoid force-pushing unless you understand its effect on shared history.
+    </p>
+
+    <h4>Problem 4: File Already Tracked Despite .gitignore</h4>
+
+    <p>
+        Git continues tracking files that were already added to the repository, even after they are listed in <code>.gitignore</code>.
+    </p>
+
+    <pre><code>git rm --cached filename
+git commit -m "Stop tracking ignored file"</code></pre>
+
+    <h4>Problem 5: Nothing to Commit</h4>
+
+    <p>
+        Git displays this message when there are no new changes to commit in the current repository.
+    </p>
+
+    <pre><code>git status</code></pre>
+
+    <h3>18. Final Understanding</h3>
+
+    <ul>
+        <li>Git is a distributed version control system.</li>
+        <li>GitHub hosts remote Git repositories.</li>
+        <li><code>.gitignore</code> prevents selected untracked files from being staged.</li>
+        <li><code>git init</code> initializes a local repository.</li>
+        <li><code>git config</code> sets commit author information.</li>
+        <li><code>git add</code> stages changes.</li>
+        <li><code>git commit</code> saves a local snapshot.</li>
+        <li><code>git push</code> uploads commits to a remote repository.</li>
+        <li><code>git pull</code> fetches and integrates remote changes.</li>
+        <li>PAT provides HTTPS authentication.</li>
+        <li>SSH provides key-based authentication.</li>
+        <li>Private SSH keys and PATs must never be shared or committed.</li>
+        <li><code>git clone</code> creates a local copy of a remote repository.</li>
+    </ul>
 </section>
 
 <section id="bridge">
