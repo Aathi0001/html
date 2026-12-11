@@ -12426,5 +12426,1781 @@ print(gst_5(100))   # 105.0
     </ul>
   </article>
 </section>
+
+<section>
+    <h2>Python Multithreading</h2>
+
+    <h3>1. What is a Thread?</h3>
+
+    <p>
+        A thread is the smallest unit of execution within a process. A process can contain one or multiple threads, and each thread executes instructions independently while sharing the same process memory and resources.
+    </p>
+
+    <p>
+        When a Python program starts, it automatically creates a Main Thread. Additional threads can be created to execute other tasks concurrently.
+    </p>
+
+    <pre><code>import threading
+
+def task():
+    print("Task is running")
+
+print("Main Thread:", threading.current_thread().name)
+
+thread = threading.Thread(target=task)
+thread.start()
+thread.join()
+
+print("Main Thread Completed")</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>Main Thread: MainThread
+Task is running
+Main Thread Completed</code></pre>
+
+    <p>
+        Here, <code>threading.Thread()</code> creates a new thread, <code>start()</code> starts its execution, and <code>join()</code> makes the main thread wait until the created thread finishes.
+    </p>
+
+    <h3>2. What is a Process?</h3>
+
+    <p>
+        A process is an instance of a running program. Each process has its own virtual memory space, resources, and execution environment.
+    </p>
+
+    <p>
+        For example, opening two separate Python programs generally creates two separate processes. Each process can contain multiple threads.
+    </p>
+
+    <h4>Process vs Thread</h4>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Process</th>
+                <th>Thread</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Definition</td>
+                <td>Running instance of a program</td>
+                <td>Execution unit inside a process</td>
+            </tr>
+            <tr>
+                <td>Memory</td>
+                <td>Separate virtual memory space</td>
+                <td>Shares process memory</td>
+            </tr>
+            <tr>
+                <td>Creation Cost</td>
+                <td>Generally higher</td>
+                <td>Generally lower</td>
+            </tr>
+            <tr>
+                <td>Communication</td>
+                <td>Requires IPC mechanisms</td>
+                <td>Can communicate through shared memory</td>
+            </tr>
+            <tr>
+                <td>Failure</td>
+                <td>Usually isolated from other processes</td>
+                <td>A serious thread failure can affect the entire process</td>
+            </tr>
+            <tr>
+                <td>Examples</td>
+                <td>Chrome process, Python process</td>
+                <td>Background worker, request handler</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>3. Single-threading vs Multithreading</h3>
+
+    <h4>Single-threading</h4>
+
+    <p>
+        Single-threading means a program uses one execution thread. Tasks execute sequentially, meaning the next task generally waits for the current task to complete.
+    </p>
+
+    <pre><code>import time
+
+def task(name):
+    print(name, "Started")
+    time.sleep(2)
+    print(name, "Completed")
+
+task("Task 1")
+task("Task 2")
+task("Task 3")</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>Task 1 Started
+Task 1 Completed
+Task 2 Started
+Task 2 Completed
+Task 3 Started
+Task 3 Completed</code></pre>
+
+    <p>
+        Each task takes approximately 2 seconds. Total execution time is approximately 6 seconds.
+    </p>
+
+    <h4>Multithreading</h4>
+
+    <p>
+        Multithreading allows multiple threads to make progress concurrently within the same process. It is useful when a program needs to handle multiple independent tasks, especially when tasks spend time waiting for I/O operations.
+    </p>
+
+    <pre><code>import threading
+import time
+
+def task(name):
+    print(name, "Started")
+    time.sleep(2)
+    print(name, "Completed")
+
+threads = []
+
+for i in range(3):
+    thread = threading.Thread(target=task, args=(f"Task {i + 1}",))
+    threads.append(thread)
+    thread.start()
+
+for thread in threads:
+    thread.join()
+
+print("All tasks completed")</code></pre>
+
+    <h4>Possible Output</h4>
+
+    <pre><code>Task 1 Started
+Task 2 Started
+Task 3 Started
+Task 1 Completed
+Task 2 Completed
+Task 3 Completed
+All tasks completed</code></pre>
+
+    <p>
+        All three tasks spend approximately 2 seconds sleeping concurrently. Therefore, the total execution time is approximately 2 seconds rather than 6 seconds, excluding small overheads.
+    </p>
+
+    <h3>4. CPU-bound vs I/O-bound Operations</h3>
+
+    <p>
+        Before understanding multithreading performance, we need to understand two types of workloads.
+    </p>
+
+    <h4>CPU-bound Operations</h4>
+
+    <p>
+        CPU-bound operations require continuous processor calculations. The CPU spends most of its time executing instructions rather than waiting for external resources.
+    </p>
+
+    <ul>
+        <li>Mathematical calculations</li>
+        <li>Image processing</li>
+        <li>Video encoding</li>
+        <li>Large data processing</li>
+        <li>Scientific simulations</li>
+        <li>Cryptographic computations</li>
+    </ul>
+
+    <pre><code>def calculate():
+    result = 0
+
+    for i in range(10_000_000):
+        result += i * i
+
+    return result
+
+print(calculate())</code></pre>
+
+    <p>
+        The processor continuously performs calculations in this example. Adding more threads does not necessarily improve performance in standard GIL-enabled CPython.
+    </p>
+
+    <h4>I/O-bound Operations</h4>
+
+    <p>
+        I/O-bound operations spend a significant amount of time waiting for external operations to complete.
+    </p>
+
+    <ul>
+        <li>Reading and writing files</li>
+        <li>Database queries</li>
+        <li>HTTP requests</li>
+        <li>Network communication</li>
+        <li>Waiting for user input</li>
+        <li>Reading data from external devices</li>
+    </ul>
+
+    <pre><code>import time
+
+def download():
+    time.sleep(3)
+    print("Download completed")
+
+download()</code></pre>
+
+    <p>
+        During <code>time.sleep()</code>, the thread does not continuously consume CPU time. The operating system can schedule other threads to run.
+    </p>
+
+    <h3>5. Software Threads vs Hardware Threads</h3>
+
+    <h4>Software Threads</h4>
+
+    <p>
+        Software threads are execution units created and managed by software. In normal Python applications, the <code>threading</code> module creates threads that are implemented using operating-system threads in standard CPython.
+    </p>
+
+    <p>
+        Software threads are not physical CPU cores. A program can create many threads even when the computer has only a few CPU cores.
+    </p>
+
+    <p>
+        Example: A computer with 4 CPU cores can run a program containing 20 software threads. The operating system schedules those threads across the available logical processors.
+    </p>
+
+    <pre><code>import threading
+
+def worker():
+    print("Running:", threading.current_thread().name)
+
+for i in range(5):
+    t = threading.Thread(target=worker)
+    t.start()</code></pre>
+
+    <h4>Hardware Threads</h4>
+
+    <p>
+        Hardware threads are execution contexts supported by the CPU architecture. They allow a physical CPU core to maintain and execute more than one hardware thread context.
+    </p>
+
+    <p>
+        Technologies such as Intel Hyper-Threading and AMD SMT (Simultaneous Multithreading) allow a physical CPU core to expose multiple logical processors to the operating system.
+    </p>
+
+    <p>
+        For example, a CPU with 4 physical cores and 2 hardware threads per core may expose 8 logical processors.
+    </p>
+
+    <h4>Understanding the Difference</h4>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Software Thread</th>
+                <th>Hardware Thread</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Created by</td>
+                <td>Application or runtime</td>
+                <td>CPU architecture</td>
+            </tr>
+            <tr>
+                <td>Managed by</td>
+                <td>Operating system or runtime</td>
+                <td>CPU hardware</td>
+            </tr>
+            <tr>
+                <td>Purpose</td>
+                <td>Organize program execution</td>
+                <td>Provide multiple hardware execution contexts</td>
+            </tr>
+            <tr>
+                <td>Quantity</td>
+                <td>Can be much higher than CPU logical processors</td>
+                <td>Limited by CPU design</td>
+            </tr>
+            <tr>
+                <td>Example</td>
+                <td>Python threading.Thread</td>
+                <td>CPU logical processor</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>6. Physical Cores, Logical Processors and Hyper-Threading</h3>
+
+    <p>
+        A CPU core is a physical processing unit inside a processor. Each core contains execution resources that perform instructions.
+    </p>
+
+    <p>
+        A logical processor is an execution context exposed to the operating system. With SMT, one physical core can expose multiple logical processors.
+    </p>
+
+    <p>
+        Consider the following example:
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>CPU Component</th>
+                <th>Quantity</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Physical CPU</td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td>Physical Cores</td>
+                <td>4</td>
+            </tr>
+            <tr>
+                <td>Hardware Threads per Core</td>
+                <td>2</td>
+            </tr>
+            <tr>
+                <td>Total Logical Processors</td>
+                <td>8</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        Formula:
+    </p>
+
+    <pre><code>Logical Processors = Physical Cores × Hardware Threads per Core
+
+4 × 2 = 8 Logical Processors</code></pre>
+
+    <p>
+        Important: Two hardware threads on one core do not provide the same performance as two separate physical cores. They share many execution resources.
+    </p>
+
+    <h4>Check CPU Information Using Python</h4>
+
+    <pre><code>import os
+
+print("Logical CPUs:", os.cpu_count())</code></pre>
+
+    <p>
+        <code>os.cpu_count()</code> generally returns the number of logical CPUs visible to the Python process. It does not directly provide the physical core count.
+    </p>
+
+    <h3>7. How CPU Thread Scheduling Works</h3>
+
+    <p>
+        Creating a software thread does not mean that it immediately receives a dedicated CPU core. The operating system scheduler decides which runnable thread gets CPU execution time.
+    </p>
+
+    <p>
+        When many threads are available but fewer logical processors exist, the operating system schedules them using time-sharing.
+    </p>
+
+    <h4>Thread Scheduling Example</h4>
+
+    <p>
+        Assume a computer has 2 logical processors and 5 runnable threads.
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Time Slot</th>
+                <th>CPU 1</th>
+                <th>CPU 2</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Slot 1</td>
+                <td>Thread 1</td>
+                <td>Thread 2</td>
+            </tr>
+            <tr>
+                <td>Slot 2</td>
+                <td>Thread 3</td>
+                <td>Thread 4</td>
+            </tr>
+            <tr>
+                <td>Slot 3</td>
+                <td>Thread 5</td>
+                <td>Thread 1</td>
+            </tr>
+            <tr>
+                <td>Slot 4</td>
+                <td>Thread 2</td>
+                <td>Thread 3</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        This is a simplified illustration. Actual scheduling depends on thread priority, availability, blocking, CPU affinity and operating-system scheduling policies.
+    </p>
+
+    <h3>8. What is Multiplexing?</h3>
+
+    <p>
+        Multiplexing means sharing a limited resource among multiple users or tasks. In CPU scheduling, multiple software threads can share available CPU execution time.
+    </p>
+
+    <p>
+        The operating system switches between runnable threads so that each thread gets an opportunity to execute.
+    </p>
+
+    <h4>Context Switching</h4>
+
+    <p>
+        Context switching is the process of saving the execution state of one thread and restoring the execution state of another thread.
+    </p>
+
+    <p>
+        A thread's execution state includes information such as CPU registers, instruction pointer and stack-related state.
+    </p>
+
+    <ol>
+        <li>Thread 1 is currently executing.</li>
+        <li>The operating system decides to switch execution.</li>
+        <li>The current thread's state is saved.</li>
+        <li>Another runnable thread's state is restored.</li>
+        <li>The CPU continues executing the selected thread.</li>
+    </ol>
+
+    <p>
+        Context switching has overhead. Excessive thread creation and switching can reduce performance instead of improving it.
+    </p>
+
+    <h3>9. CPU Clock Speed and Clock Cycles</h3>
+
+    <p>
+        CPU clock speed indicates how many clock cycles a processor generates per second. It is commonly measured in Hertz (Hz), Megahertz (MHz) and Gigahertz (GHz).
+    </p>
+
+    <p>
+        For example, a CPU operating at 3 GHz has a clock frequency of approximately 3 billion cycles per second.
+    </p>
+
+    <pre><code>1 Hz  = 1 cycle per second
+1 MHz = 1 million cycles per second
+1 GHz = 1 billion cycles per second
+
+3 GHz = 3,000,000,000 cycles per second</code></pre>
+
+    <h4>What Happens During a Clock Cycle?</h4>
+
+    <p>
+        A clock cycle is a timing interval used to coordinate CPU operations. Instructions are executed through processor stages, and different instructions may require different numbers of cycles.
+    </p>
+
+    <p>
+        One clock cycle does not necessarily mean one complete machine instruction. Modern processors use techniques such as pipelining, superscalar execution and out-of-order execution to process multiple instructions and instruction stages efficiently.
+    </p>
+
+    <h4>Clock Speed and Thread Performance</h4>
+
+    <p>
+        Higher clock speed can improve performance in some workloads, but clock speed alone does not determine execution speed.
+    </p>
+
+    <p>
+        Other important factors include:
+    </p>
+
+    <ul>
+        <li>CPU architecture and instructions per cycle (IPC)</li>
+        <li>Physical core count</li>
+        <li>Hardware thread support</li>
+        <li>Cache size and memory latency</li>
+        <li>Instruction dependencies</li>
+        <li>Operating-system scheduling</li>
+        <li>Thread synchronization overhead</li>
+        <li>Programming language and runtime overhead</li>
+    </ul>
+
+    <h3>10. How Python Multithreading Works Internally</h3>
+
+    <p>
+        In standard CPython, the <code>threading</code> module uses operating-system threads. On common desktop platforms, these are native OS threads.
+    </p>
+
+    <p>
+        However, standard GIL-enabled CPython has a Global Interpreter Lock (GIL), which affects how Python bytecode is executed.
+    </p>
+
+    <h4>What is GIL?</h4>
+
+    <p>
+        GIL stands for Global Interpreter Lock. In a GIL-enabled CPython interpreter, the GIL generally ensures that only one thread at a time executes Python bytecode within that interpreter.
+    </p>
+
+    <p>
+        This means that creating 4 Python threads does not automatically allow 4 threads to execute Python bytecode simultaneously across 4 CPU cores.
+    </p>
+
+    <h4>How GIL Affects Execution</h4>
+
+    <ol>
+        <li>Multiple Python threads are created.</li>
+        <li>Each thread becomes eligible to execute.</li>
+        <li>A thread acquires the GIL.</li>
+        <li>That thread executes Python bytecode.</li>
+        <li>The GIL can be released during blocking I/O or at interpreter scheduling points.</li>
+        <li>Another thread can acquire the GIL and continue execution.</li>
+    </ol>
+
+    <p>
+        This is why Python multithreading is useful for many I/O-bound operations, even though standard GIL-enabled CPython does not provide parallel execution of Python bytecode across threads.
+    </p>
+
+    <h4>Important GIL Exception</h4>
+
+    <p>
+        Some native extension modules release the GIL while performing CPU-intensive operations. These operations can sometimes execute in parallel across CPU cores.
+    </p>
+
+    <p>
+        CPython also supports optional free-threaded builds starting with Python 3.13. These builds can run Python threads without the traditional GIL, although compatibility and performance characteristics differ from standard builds.
+    </p>
+
+    <h3>11. Python Multithreading vs Multiprocessing vs Asyncio</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Threading</th>
+                <th>Multiprocessing</th>
+                <th>Asyncio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Execution Unit</td>
+                <td>Threads</td>
+                <td>Processes</td>
+                <td>Coroutines</td>
+            </tr>
+            <tr>
+                <td>Memory</td>
+                <td>Shared process memory</td>
+                <td>Separate process memory</td>
+                <td>Usually shared within one event loop process</td>
+            </tr>
+            <tr>
+                <td>Parallel CPU execution</td>
+                <td>Limited by GIL in standard CPython</td>
+                <td>Yes, across processes</td>
+                <td>Not by itself</td>
+            </tr>
+            <tr>
+                <td>Best Use</td>
+                <td>I/O-bound tasks</td>
+                <td>CPU-bound tasks</td>
+                <td>Many concurrent I/O operations</td>
+            </tr>
+            <tr>
+                <td>Overhead</td>
+                <td>Thread management</td>
+                <td>Higher process management and communication cost</td>
+                <td>Generally lightweight task management</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>12. Threading in Different Programming Languages</h3>
+
+    <p>
+        Different programming languages use different runtime systems and threading models. The important difference is whether their runtimes allow multiple threads to execute CPU instructions in parallel.
+    </p>
+
+    <h4>Python</h4>
+
+    <p>
+        Standard GIL-enabled CPython uses native OS threads, but the GIL restricts simultaneous Python bytecode execution within one interpreter. It is commonly useful for I/O-bound tasks.
+    </p>
+
+    <pre><code>import threading
+
+def worker():
+    print("Python thread running")
+
+t = threading.Thread(target=worker)
+t.start()
+t.join()</code></pre>
+
+    <h4>Java</h4>
+
+    <p>
+        Java supports multithreading through the JVM. Traditional Java platform threads are mapped to operating-system threads, allowing multiple threads to execute in parallel across CPU cores.
+    </p>
+
+    <pre><code>class Worker extends Thread {
+    public void run() {
+        System.out.println("Java thread running");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Worker t = new Worker();
+        t.start();
+    }
+}</code></pre>
+
+    <p>
+        Modern Java also supports virtual threads. Virtual threads are lightweight JVM-managed threads that are particularly useful for high-concurrency I/O workloads. They are not equivalent to CPU cores or hardware threads.
+    </p>
+
+    <h4>PHP</h4>
+
+    <p>
+        Traditional PHP web execution generally follows a request-oriented execution model. PHP does not automatically create multiple application threads for every request.
+    </p>
+
+    <p>
+        Concurrency is commonly achieved through multiple worker processes, such as PHP-FPM workers. PHP CLI also has concurrency options through extensions and libraries, such as pthreads historically and parallel in supported environments.
+    </p>
+
+    <pre><code>&lt;?php
+
+echo "PHP request is running";
+
+?&gt;</code></pre>
+
+    <p>
+        PHP-FPM can process multiple requests concurrently using separate worker processes. This is process-level concurrency, not automatically multithreading inside a PHP request.
+    </p>
+
+    <h4>JavaScript</h4>
+
+    <p>
+        JavaScript commonly executes application code on a main event-loop thread. Asynchronous operations allow the application to handle many I/O operations without blocking the main thread.
+    </p>
+
+    <p>
+        For CPU-intensive work, JavaScript environments such as Node.js support worker threads. Browsers support Web Workers.
+    </p>
+
+    <pre><code>// Node.js
+
+const { Worker, isMainThread } = require('worker_threads');
+
+if (isMainThread) {
+    const worker = new Worker(__filename);
+} else {
+    console.log("JavaScript worker running");
+}</code></pre>
+
+    <p>
+        JavaScript's event loop, asynchronous programming and worker threads are different concurrency mechanisms. An async function does not automatically create a new thread.
+    </p>
+
+    <h4>Rust</h4>
+
+    <p>
+        Rust provides native thread support through its standard library. It can execute multiple threads in parallel across CPU cores without a language-wide interpreter lock.
+    </p>
+
+    <pre><code>use std::thread;
+
+fn main() {
+    let handle = thread::spawn(|| {
+        println!("Rust thread running");
+    });
+
+    handle.join().unwrap();
+}</code></pre>
+
+    <p>
+        Rust uses ownership, borrowing and thread-safety rules to prevent many common data-race problems at compile time.
+    </p>
+
+    <h4>C</h4>
+
+    <p>
+        C does not define a universal built-in threading runtime. Operating-system APIs such as POSIX Threads (pthreads) and Windows threads are commonly used.
+    </p>
+
+    <pre><code>#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+
+void* worker(void* arg) {
+    printf("C thread running\n");
+    return NULL;
+}
+
+int main() {
+    pthread_t thread;
+
+    pthread_create(&amp;thread, NULL, worker, NULL);
+    pthread_join(thread, NULL);
+
+    return 0;
+}</code></pre>
+
+    <h4>C++</h4>
+
+    <p>
+        C++ provides native threading abstractions through its standard library, including <code>std::thread</code>, mutexes, condition variables and atomic operations.
+    </p>
+
+    <pre><code>#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+void worker() {
+    std::cout &lt;&lt; "C++ thread running" &lt;&lt; std::endl;
+}
+
+int main() {
+    std::thread t(worker);
+    t.join();
+
+    return 0;
+}</code></pre>
+
+    <h3>13. Performance Comparison Across Languages</h3>
+
+    <p>
+        There is no fixed execution-speed ranking for multithreading across programming languages. Performance depends on the workload, compiler, runtime, operating system, CPU, libraries and synchronization requirements.
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Language</th>
+                <th>CPU Parallelism</th>
+                <th>Typical Threading Model</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Python (standard CPython)</td>
+                <td>Limited for Python bytecode by GIL</td>
+                <td>Native OS threads</td>
+            </tr>
+            <tr>
+                <td>Java</td>
+                <td>Yes</td>
+                <td>Platform and virtual threads</td>
+            </tr>
+            <tr>
+                <td>PHP</td>
+                <td>Yes, using processes or supported threading extensions</td>
+                <td>Usually worker processes</td>
+            </tr>
+            <tr>
+                <td>JavaScript</td>
+                <td>Yes, using workers</td>
+                <td>Event loop and worker threads</td>
+            </tr>
+            <tr>
+                <td>Rust</td>
+                <td>Yes</td>
+                <td>Native OS threads</td>
+            </tr>
+            <tr>
+                <td>C</td>
+                <td>Yes</td>
+                <td>OS-level threading APIs</td>
+            </tr>
+            <tr>
+                <td>C++</td>
+                <td>Yes</td>
+                <td>Standard library and OS threads</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        C, C++ and Rust can often achieve low-level performance because they provide compiled native execution and direct control over memory and concurrency. Java can also achieve excellent performance through JVM optimizations and JIT compilation. Python can achieve high performance by using optimized native libraries, even when Python-level threading itself is restricted by the GIL.
+    </p>
+
+    <h3>14. Measuring Thread Execution Time</h3>
+
+    <p>
+        We can use Python's <code>time.perf_counter()</code> to measure elapsed execution time with a high-resolution performance counter.
+    </p>
+
+    <pre><code>import threading
+import time
+
+def task():
+    time.sleep(2)
+
+start = time.perf_counter()
+
+threads = []
+
+for i in range(3):
+    t = threading.Thread(target=task)
+    threads.append(t)
+    t.start()
+
+for t in threads:
+    t.join()
+
+end = time.perf_counter()
+
+print("Execution Time:", round(end - start, 2), "seconds")</code></pre>
+
+    <h4>Expected Result</h4>
+
+    <pre><code>Execution Time: Approximately 2.00 seconds</code></pre>
+
+    <p>
+        The actual result may be slightly higher due to thread scheduling and system overhead.
+    </p>
+
+    <h3>15. Race Conditions and Thread Synchronization</h3>
+
+    <p>
+        A race condition occurs when multiple threads access shared data and the final result depends on the timing or order of their operations.
+    </p>
+
+    <p>
+        For example, if multiple threads increment the same shared counter, unsynchronized access can cause incorrect results.
+    </p>
+
+    <h4>Using Lock</h4>
+
+    <p>
+        A Lock ensures that only one thread at a time can enter a protected critical section.
+    </p>
+
+    <pre><code>import threading
+
+counter = 0
+lock = threading.Lock()
+
+def increment():
+    global counter
+
+    for i in range(10000):
+        with lock:
+            counter += 1
+
+threads = []
+
+for i in range(5):
+    t = threading.Thread(target=increment)
+    threads.append(t)
+    t.start()
+
+for t in threads:
+    t.join()
+
+print("Counter:", counter)</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>Counter: 50000</code></pre>
+
+    <p>
+        The lock protects the shared counter from simultaneous modifications. The GIL should not be treated as a replacement for proper synchronization.
+    </p>
+
+    <h4>Deadlock</h4>
+
+    <p>
+        A deadlock occurs when two or more threads wait indefinitely for resources held by one another.
+    </p>
+
+    <p>
+        For example, Thread 1 holds Lock A and waits for Lock B, while Thread 2 holds Lock B and waits for Lock A.
+    </p>
+
+    <p>
+        Deadlocks can be avoided by acquiring locks in a consistent order, minimizing lock duration and avoiding unnecessary nested locking.
+    </p>
+
+    <h3>16. Important Python Threading Methods</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Method</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>start()</code></td>
+                <td>Starts a new thread.</td>
+            </tr>
+            <tr>
+                <td><code>run()</code></td>
+                <td>Contains the thread's execution logic. Calling it directly does not create a new thread.</td>
+            </tr>
+            <tr>
+                <td><code>join()</code></td>
+                <td>Waits for a thread to finish.</td>
+            </tr>
+            <tr>
+                <td><code>is_alive()</code></td>
+                <td>Checks whether a thread is still running.</td>
+            </tr>
+            <tr>
+                <td><code>current_thread()</code></td>
+                <td>Returns the currently executing thread.</td>
+            </tr>
+            <tr>
+                <td><code>active_count()</code></td>
+                <td>Returns the number of active threading-module threads.</td>
+            </tr>
+            <tr>
+                <td><code>Lock()</code></td>
+                <td>Creates a mutual-exclusion lock.</td>
+            </tr>
+            <tr>
+                <td><code>RLock()</code></td>
+                <td>Creates a reentrant lock.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>17. When Should We Use Multithreading?</h3>
+
+    <ul>
+        <li>When downloading multiple files.</li>
+        <li>When sending multiple HTTP requests.</li>
+        <li>When performing multiple database operations.</li>
+        <li>When handling background I/O tasks.</li>
+        <li>When an application needs to remain responsive while work happens in the background.</li>
+    </ul>
+
+    <p>
+        For CPU-intensive Python calculations in standard GIL-enabled CPython, multiprocessing is often a better choice because separate processes can execute Python code in parallel across multiple CPU cores.
+    </p>
+
+    <h3>18. Final Understanding</h3>
+
+    <ul>
+        <li>A process is a running program, while a thread is an execution unit inside a process.</li>
+        <li>Software threads are created by applications or runtimes, while hardware threads are supported by CPU architecture.</li>
+        <li>Physical cores and logical processors determine the CPU's hardware execution capacity.</li>
+        <li>The operating system schedules runnable threads across available logical processors.</li>
+        <li>Multiplexing allows multiple software threads to share limited CPU execution resources.</li>
+        <li>Context switching saves and restores thread execution state.</li>
+        <li>Clock speed measures CPU cycles per second, not completed instructions per second.</li>
+        <li>Standard GIL-enabled CPython is generally better suited to I/O-bound multithreading than CPU-bound Python bytecode execution.</li>
+        <li>Java, Rust, C and C++ support parallel execution through their threading models.</li>
+        <li>Multiprocessing is useful when CPU-bound Python workloads need parallel execution.</li>
+    </ul>
+
+</section>
+
+<section>
+    <h2>Python Module Import System</h2>
+
+    <h3>1. What is a Module?</h3>
+
+    <p>
+        A module is a Python file containing reusable code such as variables, functions, classes and executable statements. Modules help organize code into separate files and allow the same code to be reused across multiple programs.
+    </p>
+
+    <p>
+        Every Python file with a .py extension can generally be imported as a module, provided Python can locate it through its import system.
+    </p>
+
+    <h4>Example: Creating a Module</h4>
+
+    <p>Consider two Python files in the same directory.</p>
+
+    <pre><code>math_operations.py
+main.py</code></pre>
+
+    <p><strong>math_operations.py</strong></p>
+
+    <pre><code>def add(a, b):
+    return a + b
+
+def subtract(a, b):
+    return a - b
+
+PI = 3.14159</code></pre>
+
+    <p><strong>main.py</strong></p>
+
+    <pre><code>import math_operations
+
+print(math_operations.add(10, 20))
+print(math_operations.subtract(20, 5))
+print(math_operations.PI)</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>30
+15
+3.14159</code></pre>
+
+    <p>
+        Here, <code>math_operations.py</code> is imported into <code>main.py</code>. Its functions and variables can be accessed using the module name followed by a dot.
+    </p>
+
+    <h3>2. What is import?</h3>
+
+    <p>
+        The <code>import</code> statement loads a module and makes its module object available in the current namespace. Its members are accessed through the module name.
+    </p>
+
+    <pre><code>import math
+
+print(math.sqrt(25))
+print(math.pi)
+print(math.factorial(5))</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>5.0
+3.141592653589793
+120</code></pre>
+
+    <p>
+        In this example, Python imports the math module. The functions and variables are accessed using <code>math.</code>.
+    </p>
+
+    <h3>3. What is from ... import?</h3>
+
+    <p>
+        The <code>from ... import</code> statement imports selected members from a module directly into the current namespace. We can access those members without writing the module name every time.
+    </p>
+
+    <pre><code>from math import sqrt, pi, factorial
+
+print(sqrt(25))
+print(pi)
+print(factorial(5))</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>5.0
+3.141592653589793
+120</code></pre>
+
+    <p>
+        Here, only <code>sqrt</code>, <code>pi</code> and <code>factorial</code> are imported into the current namespace.
+    </p>
+
+    <h4>Difference Between import and from ... import</h4>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>import</th>
+                <th>from ... import</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Import</td>
+                <td>Module object</td>
+                <td>Selected members</td>
+            </tr>
+            <tr>
+                <td>Access</td>
+                <td>Using module name</td>
+                <td>Directly using member name</td>
+            </tr>
+            <tr>
+                <td>Namespace</td>
+                <td>Module name is introduced</td>
+                <td>Imported names are introduced</td>
+            </tr>
+            <tr>
+                <td>Example</td>
+                <td>math.sqrt(25)</td>
+                <td>sqrt(25)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>4. Importing Using an Alias</h3>
+
+    <p>
+        Python allows us to assign an alternative name to an imported module or member using the <code>as</code> keyword. This is called an alias.
+    </p>
+
+    <h4>Module Alias</h4>
+
+    <pre><code>import math as m
+
+print(m.sqrt(64))
+print(m.pi)</code></pre>
+
+    <h4>Function Alias</h4>
+
+    <pre><code>from math import factorial as fact
+
+print(fact(5))</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>8.0
+3.141592653589793
+120</code></pre>
+
+    <p>
+        Aliases are useful for shortening long module names, avoiding naming conflicts and improving readability.
+    </p>
+
+    <h3>5. Importing Everything Using *</h3>
+
+    <p>
+        Python supports importing all public names exposed by a module using the <code>*</code> symbol.
+    </p>
+
+    <pre><code>from math import *
+
+print(sqrt(25))
+print(pow(2, 3))
+print(pi)</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>5.0
+8.0
+3.141592653589793</code></pre>
+
+    <p>
+        This imports the public names defined by the module. If the module defines <code>__all__</code>, that list determines which names are imported using this syntax. Otherwise, names beginning with an underscore are generally excluded.
+    </p>
+
+    <p>
+        Using <code>import *</code> is generally discouraged in application code because it can introduce naming conflicts and make it difficult to identify where a function or variable originated.
+    </p>
+
+    <h3>6. What is a Namespace?</h3>
+
+    <p>
+        A namespace is a mapping between names and the objects they refer to. It helps Python identify which variable, function or class is being accessed.
+    </p>
+
+    <p>
+        Different modules can contain variables with identical names because their names belong to different module namespaces.
+    </p>
+
+    <h4>Example</h4>
+
+    <p><strong>file1.py</strong></p>
+
+    <pre><code>name = "Python Module"
+
+def display():
+    print("Display from file1")</code></pre>
+
+    <p><strong>file2.py</strong></p>
+
+    <pre><code>name = "Another Module"
+
+def display():
+    print("Display from file2")</code></pre>
+
+    <p><strong>main.py</strong></p>
+
+    <pre><code>import file1
+import file2
+
+print(file1.name)
+print(file2.name)
+
+file1.display()
+file2.display()</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>Python Module
+Another Module
+Display from file1
+Display from file2</code></pre>
+
+    <p>
+        Both modules contain a variable named <code>name</code> and a function named <code>display()</code>. There is no naming conflict because each member belongs to its own module namespace.
+    </p>
+
+    <h3>7. Types of Namespaces in Python</h3>
+
+    <p>
+        Python organizes names into different namespaces. These namespaces determine where Python searches for a variable or function when it is accessed.
+    </p>
+
+    <h4>Built-in Namespace</h4>
+
+    <p>
+        Contains names provided by Python automatically, such as <code>print()</code>, <code>len()</code>, <code>int()</code> and <code>str()</code>.
+    </p>
+
+    <pre><code>print(len("Python"))
+print(type(100))
+print(sum([10, 20, 30]))</code></pre>
+
+    <h4>Global Namespace</h4>
+
+    <p>
+        Contains names defined at the module level. These names can be accessed by functions defined in that module, subject to normal scope rules.
+    </p>
+
+    <pre><code>company = "BK Systems"
+
+def display():
+    print(company)
+
+display()</code></pre>
+
+    <h4>Local Namespace</h4>
+
+    <p>
+        Contains names defined inside a function. Local variables are normally accessible only within that function.
+    </p>
+
+    <pre><code>def calculate():
+    result = 100
+    print(result)
+
+calculate()</code></pre>
+
+    <h4>Enclosing Namespace</h4>
+
+    <p>
+        Exists when a function is defined inside another function. An inner function can access names from its enclosing function.
+    </p>
+
+    <pre><code>def outer():
+    message = "Hello"
+
+    def inner():
+        print(message)
+
+    inner()
+
+outer()</code></pre>
+
+    <h4>LEGB Rule</h4>
+
+    <p>
+        Python follows the LEGB rule when resolving variable names in normal function scopes.
+    </p>
+
+    <ol>
+        <li><strong>Local:</strong> Names defined inside the current function.</li>
+        <li><strong>Enclosing:</strong> Names in enclosing function scopes.</li>
+        <li><strong>Global:</strong> Names defined at the module level.</li>
+        <li><strong>Built-in:</strong> Names provided by Python.</li>
+    </ol>
+
+    <pre><code>name = "Global"
+
+def outer():
+    name = "Enclosing"
+
+    def inner():
+        name = "Local"
+        print(name)
+
+    inner()
+
+outer()</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>Local</code></pre>
+
+    <p>
+        Python finds the name in the local namespace first, so the local value is selected.
+    </p>
+
+    <h3>8. What is __name__?</h3>
+
+    <p>
+        Every Python module has a special built-in attribute called <code>__name__</code>. It identifies the name under which the module is running.
+    </p>
+
+    <p>
+        When a Python file is executed directly, its <code>__name__</code> value is set to <code>"__main__"</code>. When the same file is imported as a module, its <code>__name__</code> is generally set to the module's import name.
+    </p>
+
+    <h4>Example</h4>
+
+    <p><strong>calculator.py</strong></p>
+
+    <pre><code>def add(a, b):
+    return a + b
+
+print("Module Name:", __name__)
+
+if __name__ == "__main__":
+    print("Executed directly")
+    print(add(10, 20))</code></pre>
+
+    <h4>Executing calculator.py Directly</h4>
+
+    <pre><code>python calculator.py
+
+Module Name: __main__
+Executed directly
+30</code></pre>
+
+    <h4>Importing calculator.py</h4>
+
+    <pre><code>import calculator
+
+print(calculator.add(10, 20))</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>Module Name: calculator
+30</code></pre>
+
+    <p>
+        The condition <code>if __name__ == "__main__":</code> prevents the code inside that condition from executing when the file is imported as a module.
+    </p>
+
+    <p>
+        This is useful when a Python file needs to work both as an independent program and as a reusable module.
+    </p>
+
+    <h3>9. How Python Import Works Internally</h3>
+
+    <p>
+        Python uses an import system to locate, load and initialize modules. When an import statement is executed, Python performs several operations.
+    </p>
+
+    <ol>
+        <li><strong>Check sys.modules:</strong> Python checks whether the module is already present in the module cache.</li>
+        <li><strong>Find the module:</strong> If it is not cached, Python searches for the module using its import finders and search paths.</li>
+        <li><strong>Load the module:</strong> A loader loads the module's code.</li>
+        <li><strong>Create the module object:</strong> Python creates and initializes the module namespace.</li>
+        <li><strong>Execute module code:</strong> The module's top-level statements are executed during its initial import.</li>
+        <li><strong>Reuse the module:</strong> The loaded module is stored in the module cache for subsequent imports.</li>
+    </ol>
+
+    <p>
+        Python's import system uses finders and loaders. The standard import machinery is available through the <code>importlib</code> package.
+    </p>
+
+    <h3>10. What is sys.modules?</h3>
+
+    <p>
+        <code>sys.modules</code> is a dictionary maintained by Python that stores modules already loaded in the current interpreter.
+    </p>
+
+    <p>
+        When a module is imported again in the same interpreter, Python normally reuses the cached module instead of executing its top-level code again.
+    </p>
+
+    <h4>Example</h4>
+
+    <pre><code>import sys
+import math
+
+print("math" in sys.modules)
+print(sys.modules["math"])</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>True
+&lt;module 'math' (built-in)&gt;</code></pre>
+
+    <p>
+        The exact module representation can vary depending on the Python version and implementation.
+    </p>
+
+    <h4>Understanding Module Caching</h4>
+
+    <p><strong>sample.py</strong></p>
+
+    <pre><code>print("Sample module is executing")
+
+value = 100</code></pre>
+
+    <p><strong>main.py</strong></p>
+
+    <pre><code>import sample
+import sample
+
+print(sample.value)</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>Sample module is executing
+100</code></pre>
+
+    <p>
+        Although the module is imported twice, its top-level code normally executes only during its initial import in that interpreter.
+    </p>
+
+    <h4>Reloading a Module</h4>
+
+    <p>
+        Python provides <code>importlib.reload()</code> to re-execute a previously imported module.
+    </p>
+
+    <pre><code>import sample
+import importlib
+
+importlib.reload(sample)</code></pre>
+
+    <p>
+        Reloading re-executes the module code, but it does not create a completely isolated replacement namespace. Existing references to objects from the old module may continue to exist.
+    </p>
+
+    <h3>11. Python Import vs PHP Include and Require</h3>
+
+    <p>
+        Python and PHP both support code reuse across multiple files, but their loading mechanisms and execution behavior are different.
+    </p>
+
+    <h4>Python import</h4>
+
+    <pre><code># functions.py
+
+def add(a, b):
+    return a + b
+
+# main.py
+
+import functions
+
+print(functions.add(10, 20))</code></pre>
+
+    <h4>PHP include</h4>
+
+    <pre><code>&lt;?php
+
+// functions.php
+
+function add($a, $b) {
+    return $a + $b;
+}
+
+// main.php
+
+include 'functions.php';
+
+echo add(10, 20);
+
+?&gt;</code></pre>
+
+    <h4>PHP require</h4>
+
+    <pre><code>&lt;?php
+
+require 'functions.php';
+
+echo add(10, 20);
+
+?&gt;</code></pre>
+
+    <h4>Difference Between Python import and PHP include / require</h4>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Python</th>
+                <th>PHP</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Loading mechanism</td>
+                <td>import</td>
+                <td>include / require</td>
+            </tr>
+            <tr>
+                <td>Purpose</td>
+                <td>Load modules and expose module objects or selected names</td>
+                <td>Include and execute another PHP file</td>
+            </tr>
+            <tr>
+                <td>Namespace</td>
+                <td>Each module has its own namespace</td>
+                <td>Included code generally executes in the scope of the include statement</td>
+            </tr>
+            <tr>
+                <td>Repeated loading</td>
+                <td>Normally uses sys.modules cache</td>
+                <td>include can execute the file again</td>
+            </tr>
+            <tr>
+                <td>Missing file</td>
+                <td>Raises ModuleNotFoundError or ImportError depending on the failure</td>
+                <td>include produces a warning; require produces an error that stops normal execution</td>
+            </tr>
+            <tr>
+                <td>Load once</td>
+                <td>Normal import caching</td>
+                <td>include_once / require_once</td>
+            </tr>
+            <tr>
+                <td>Member access</td>
+                <td>module.function()</td>
+                <td>Functions and variables from the included file are generally directly accessible</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        The closest PHP comparison to Python's normal cached module import is <code>require_once</code> in terms of avoiding repeated file execution. However, they are not identical because Python imports also create module objects and maintain module namespaces.
+    </p>
+
+    <h3>12. Python Import vs Perl use and require</h3>
+
+    <p>
+        Perl supports code reuse through <code>use</code> and <code>require</code>. Both can load external Perl files or modules, but they have different execution behavior.
+    </p>
+
+    <h4>Perl use</h4>
+
+    <pre><code># Calculator.pm
+
+package Calculator;
+
+sub add {
+    my ($a, $b) = @_;
+    return $a + $b;
+}
+
+1;</code></pre>
+
+    <p><strong>main.pl</strong></p>
+
+    <pre><code>use Calculator;
+
+print Calculator::add(10, 20);</code></pre>
+
+    <h4>Perl require</h4>
+
+    <pre><code>require "Calculator.pm";
+
+print Calculator::add(10, 20);</code></pre>
+
+    <p>
+        Perl's <code>use</code> loads a module during compilation and normally calls its import method if available. <code>require</code> loads the file at runtime and generally uses the file's return value to determine successful loading.
+    </p>
+
+    <h4>Comparison</h4>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Python</th>
+                <th>Perl</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Module loading</td>
+                <td>import</td>
+                <td>use / require</td>
+            </tr>
+            <tr>
+                <td>Execution timing</td>
+                <td>When import statement is executed</td>
+                <td>use at compile time; require at runtime</td>
+            </tr>
+            <tr>
+                <td>Namespaces</td>
+                <td>Module namespaces</td>
+                <td>Packages and symbol tables</td>
+            </tr>
+            <tr>
+                <td>Repeated loading</td>
+                <td>Uses sys.modules cache</td>
+                <td>require tracks loaded files through %INC</td>
+            </tr>
+            <tr>
+                <td>Member access</td>
+                <td>module.function()</td>
+                <td>Package::function()</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>13. Python Import vs Java Import</h3>
+
+    <p>
+        Java uses the <code>import</code> statement to make classes and types available by their simple names. It is not the same as Python's import system.
+    </p>
+
+    <h4>Python</h4>
+
+    <pre><code>import math
+
+print(math.sqrt(25))</code></pre>
+
+    <h4>Java</h4>
+
+    <pre><code>import java.util.ArrayList;
+
+public class Main {
+    public static void main(String[] args) {
+        ArrayList&lt;String&gt; names = new ArrayList&lt;&gt;();
+        names.add("Python");
+        names.add("Java");
+
+        System.out.println(names);
+    }
+}</code></pre>
+
+    <h4>Comparison</h4>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Python</th>
+                <th>Java</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Import purpose</td>
+                <td>Loads modules and exposes their members</td>
+                <td>Makes classes and types accessible by simple names</td>
+            </tr>
+            <tr>
+                <td>Basic unit</td>
+                <td>Module</td>
+                <td>Class or type</td>
+            </tr>
+            <tr>
+                <td>Runtime loading</td>
+                <td>Import system loads modules</td>
+                <td>JVM class loading mechanism loads classes</td>
+            </tr>
+            <tr>
+                <td>Namespace</td>
+                <td>Module namespace</td>
+                <td>Packages and class namespaces</td>
+            </tr>
+            <tr>
+                <td>Repeated imports</td>
+                <td>Uses sys.modules</td>
+                <td>Uses JVM class loading and class identity mechanisms</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        An important distinction is that Java's import statement is primarily a compile-time name-resolution feature. It does not itself load a class into memory. The JVM's class loader handles class loading at runtime.
+    </p>
+
+    <h3>14. Dynamic Imports in Python</h3>
+
+    <p>
+        Python supports importing modules dynamically at runtime using the <code>importlib</code> module.
+    </p>
+
+    <p>
+        Dynamic imports are useful when the module name is known only during execution, such as when loading optional modules or selecting functionality based on configuration.
+    </p>
+
+    <pre><code>import importlib
+
+module_name = "math"
+
+module = importlib.import_module(module_name)
+
+print(module.sqrt(81))
+print(module.pi)</code></pre>
+
+    <h4>Output</h4>
+
+    <pre><code>9.0
+3.141592653589793</code></pre>
+
+    <p>
+        Here, the module name is stored in a variable and passed to <code>import_module()</code>. Python imports the specified module dynamically.
+    </p>
+
+    <h3>15. Inspecting Module Information</h3>
+
+    <p>
+        Python provides special module attributes that help identify and inspect a module.
+    </p>
+
+    <pre><code>import math
+
+print(math.__name__)
+print(math.__doc__)
+print(math.__file__)</code></pre>
+
+    <p>
+        Common module attributes include:
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Attribute</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>__name__</code></td>
+                <td>Module name.</td>
+            </tr>
+            <tr>
+                <td><code>__file__</code></td>
+                <td>Module file location when available.</td>
+            </tr>
+            <tr>
+                <td><code>__doc__</code></td>
+                <td>Module documentation string.</td>
+            </tr>
+            <tr>
+                <td><code>__package__</code></td>
+                <td>Package context of the module.</td>
+            </tr>
+            <tr>
+                <td><code>__dict__</code></td>
+                <td>Dictionary containing the module namespace.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        Some built-in and extension modules do not have a normal filesystem path, so <code>__file__</code> may not be available.
+    </p>
+
+    <h3>16. Best Practices for Python Imports</h3>
+
+    <ul>
+        <li>Prefer explicit imports instead of <code>import *</code>.</li>
+        <li>Use meaningful module names.</li>
+        <li>Group standard-library, third-party and local imports separately.</li>
+        <li>Use aliases only when they improve readability or follow established conventions.</li>
+        <li>Avoid circular imports wherever possible.</li>
+        <li>Keep reusable functionality inside separate modules.</li>
+        <li>Use <code>if __name__ == "__main__":</code> to separate reusable code from direct execution logic.</li>
+        <li>Avoid modifying <code>sys.path</code> unnecessarily.</li>
+    </ul>
+
+    <h3>17. Final Understanding</h3>
+
+    <ul>
+        <li>A module is a Python file containing reusable code.</li>
+        <li><code>import</code> imports a module object into the current namespace.</li>
+        <li><code>from ... import</code> imports selected members directly.</li>
+        <li><code>as</code> creates an alias for a module or imported member.</li>
+        <li>A namespace maps names to objects and prevents naming conflicts.</li>
+        <li>Python follows the LEGB rule for normal function name resolution.</li>
+        <li><code>__name__</code> identifies how a module is being executed.</li>
+        <li><code>sys.modules</code> stores modules already loaded in the interpreter.</li>
+        <li><code>importlib</code> supports dynamic importing and module reloading.</li>
+        <li>Python imports are not exactly equivalent to PHP include/require or Java imports.</li>
+        <li>Python module caching avoids normally executing the same module repeatedly within one interpreter.</li>
+    </ul>
+</section>
+
 </body>
 </html>
